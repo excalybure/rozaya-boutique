@@ -34,3 +34,5 @@ No customer or order data is requested. Keep the reports private because product
 ## Preserve SEO titles when changing descriptions
 
 The audit command is read-only. For a separately approved Shopify Admin GraphQL update, pass the existing `seo.title` unchanged alongside the new `seo.description`. On the 2026-10 API, a live pilot confirmed that `productUpdate` with only `seo.description` cleared the existing SEO title. Sending the original title alongside the new description restored it. Pilot any batch on one listing, then reread both SEO fields before proceeding. Keep descriptions at 160 characters or fewer.
+
+The storefront removes trailing brand suffixes such as `- Rozaya Boutique` from product titles before the site layout adds `· Rozaya Boutique`. Existing Shopify SEO titles can stay as stored.

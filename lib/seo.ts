@@ -6,6 +6,19 @@ const REDIRECT_HOSTS = [
   "www.rozayaboutique.com",
 ];
 
+const PRODUCT_TITLE_SHOP_SUFFIX = /(?:\s*[-–—·|]\s*Rozaya Boutique)+$/i;
+
+export function getProductMetadataTitle(
+  productTitle: string,
+  seoTitle?: string | null,
+): string {
+  // The root layout adds the shop name, so give it only the product title.
+  const customTitle = seoTitle?.trim().replace(PRODUCT_TITLE_SHOP_SUFFIX, "");
+  return (
+    customTitle || productTitle.trim().replace(PRODUCT_TITLE_SHOP_SUFFIX, "")
+  );
+}
+
 export function getCanonicalUrl(pathname: string): string {
   const invalidPath =
     !pathname.startsWith("/") ||

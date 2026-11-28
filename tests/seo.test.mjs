@@ -3,8 +3,44 @@ import { test } from "node:test";
 import {
   getCanonicalRedirects,
   getCanonicalUrl,
+  getProductMetadataTitle,
   getSearchCanonicalUrl,
 } from "../lib/seo.ts";
+
+test("product metadata removes the shop suffix before the layout adds it", () => {
+  assert.equal(
+    getProductMetadataTitle("Silver ring", "Vintage Ring - Rozaya Boutique"),
+    "Vintage Ring",
+  );
+  assert.equal(
+    getProductMetadataTitle(
+      "Silver ring",
+      " Vintage Ring — ROZAYA BOUTIQUE · Rozaya Boutique ",
+    ),
+    "Vintage Ring",
+  );
+  assert.equal(
+    getProductMetadataTitle("Silver ring", "Rozaya Boutique Archive Edition"),
+    "Rozaya Boutique Archive Edition",
+  );
+  assert.equal(
+    getProductMetadataTitle("Silver ring", "Unbranded SEO title"),
+    "Unbranded SEO title",
+  );
+});
+
+test("product metadata falls back to the listing title when SEO has no title", () => {
+  for (const seoTitle of [null, undefined, "", "  "]) {
+    assert.equal(
+      getProductMetadataTitle("Silver ring", seoTitle),
+      "Silver ring",
+    );
+  }
+  assert.equal(
+    getProductMetadataTitle("Silver ring - Rozaya Boutique"),
+    "Silver ring",
+  );
+});
 
 test("page canonicals use the chosen origin and preserve distinct page paths", () => {
   for (const pathname of [

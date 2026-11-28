@@ -4,7 +4,7 @@ import { ProductDescription } from "components/product/product-description";
 import { SpecTable } from "components/product/spec-table";
 import { HIDDEN_PRODUCT_TAG } from "lib/constants";
 import { getProductCondition } from "lib/merchant/feed";
-import { getCanonicalUrl } from "lib/seo";
+import { getCanonicalUrl, getProductMetadataTitle } from "lib/seo";
 import { getProduct, getProductRecommendations } from "lib/shopify";
 import type { Image } from "lib/shopify/types";
 import type { Metadata } from "next";
@@ -33,7 +33,7 @@ export async function generateMetadata(props: {
   );
 
   return {
-    title: product.seo.title || product.title,
+    title: getProductMetadataTitle(product.title, product.seo.title),
     description: product.seo.description || product.description,
     alternates: { canonical },
     robots: {
