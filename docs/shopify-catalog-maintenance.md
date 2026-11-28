@@ -30,3 +30,7 @@ Each successful run prints the path of a new, Git-ignored directory under `shopi
 - `preview.json` compares [the first batch of SEO drafts](product-seo-drafts.md) with Shopify Admin by handle. `blank_in_admin` marks an active product with a currently blank field. `already_has_description`, `not_active`, and `not_found` need review before any change. The preview is not an import file or an approval to apply changes.
 
 No customer or order data is requested. Keep the reports private because product data can include unpublished listings. If Shopify rejects the token exchange, confirm the app is installed on the matching `myshopify.com` store, the app and store belong to the same organization, and the Client ID and secret are from that app. The Shopify installation should grant `write_products` or `read_products`.
+
+## Preserve SEO titles when changing descriptions
+
+The audit command is read-only. For a separately approved Shopify Admin GraphQL update, pass the existing `seo.title` unchanged alongside the new `seo.description`. On the 2026-10 API, a live pilot confirmed that `productUpdate` with only `seo.description` cleared the existing SEO title. Sending the original title alongside the new description restored it. Pilot any batch on one listing, then reread both SEO fields before proceeding. Keep descriptions at 160 characters or fewer.
