@@ -83,6 +83,10 @@ Add these values to `.env.local` and to the deployment environment:
 - `SHOPIFY_REVALIDATION_SECRET`: a secret used by the revalidation endpoint
 - `SITE_NAME` and `COMPANY_NAME`: both default to Rozaya Boutique
 
+For the private Admin API catalog audit and SEO preview, use the separate
+[Shopify catalog maintenance tool](docs/shopify-catalog-maintenance.md).
+Its credentials are not part of the storefront or its deployment.
+
 The homepage shows "Pieces to keep close" automatically when the Shopify
 collection `hidden-homepage-featured-items` contains at least four products
 with images that are visible to the Headless sales channel. Add or remove
