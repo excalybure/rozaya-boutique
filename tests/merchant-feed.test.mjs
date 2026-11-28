@@ -76,22 +76,49 @@ test("feed uses real variant identity, canonical landing pages, USD price and ex
   );
 });
 
-test("condition mapping never guesses for absent, unknown or conflicting tags", () => {
+test("condition defaults to pre-owned without a recognized tag and rejects conflicting recognized tags", () => {
   for (const [tags, expected] of [
     [["condition:excellent"], "used"],
+    [["condition:very-good"], "used"],
     [["condition:good"], "used"],
-    [["condition:used", "condition:excellent"], "used"],
+    [["condition:excellent", "condition:very-good"], "used"],
     [["condition:new"], "new"],
     [["condition:refurbished"], "refurbished"],
-    [[], null],
-    [["era:vintage"], null],
-    [["condition:mint"], null],
+    [[], "used"],
+    [["era:vintage"], "used"],
+    [["condition:mint"], "used"],
     [["condition:new", "condition:good"], null],
-    [["condition:used", "condition:unknown"], null],
-    [["condition:toString"], null],
+    [["condition:new", "condition:very-good"], null],
+    [["condition:used", "condition:unknown"], "used"],
+    [["condition:unknown", "condition:new"], "new"],
+    [["condition:toString", "toString"], "used"],
   ]) {
     assert.equal(getProductCondition(tags), expected);
   }
+});
+
+test("feed includes ungraded and very-good items as used but still excludes contradictory conditions", () => {
+  const ungraded = product(1);
+  ungraded.tags = [];
+  const unknownGrade = product(2);
+  unknownGrade.tags = ["condition:mint"];
+  const veryGood = product(3);
+  veryGood.tags = ["condition:excellent", "condition:very-good"];
+  const conflicting = product(4);
+  conflicting.tags = ["condition:new", "condition:very-good"];
+
+  const result = buildMerchantFeed(
+    [ungraded, unknownGrade, veryGood, conflicting],
+    options,
+  );
+  assert.equal(result.itemCount, 3);
+  assert.equal(
+    result.xml.match(/<g:condition>used<\/g:condition>/g)?.length,
+    3,
+  );
+  assert.equal(result.excluded.length, 1);
+  assert.equal(result.excluded[0].reason, "Conflicting condition tags.");
+  assert.doesNotMatch(result.xml, /<g:id>shopify_4<\/g:id>/);
 });
 
 test("hidden and explicitly excluded products never enter the feed", () => {
@@ -219,7 +246,6 @@ test("invalid item fields are reported; an entirely invalid catalog fails instea
     (p) => (p.title = " "),
     (p) => (p.description = "\u0000"),
     (p) => (p.handle = ""),
-    (p) => (p.tags = []),
     (p) => (p.featuredImage = null),
     (p) => (p.featuredImage.url = "javascript:alert(1)"),
     (p) =>

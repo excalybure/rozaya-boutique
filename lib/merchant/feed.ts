@@ -52,19 +52,24 @@ const CONDITION_TAGS: Readonly<Record<string, ProductCondition>> = {
   "condition:refurbished": "refurbished",
   // Owner-confirmed: these quality grades describe pre-owned inventory.
   "condition:excellent": "used",
+  "condition:very-good": "used",
   "condition:good": "used",
 };
 
 export function getProductCondition(tags: string[]): ProductCondition | null {
-  const conditionTags = tags.filter((tag) => tag.startsWith("condition:"));
-  const conditions = conditionTags.map((tag) =>
-    Object.hasOwn(CONDITION_TAGS, tag) ? CONDITION_TAGS[tag] : undefined,
-  );
-  const uniqueConditions = new Set(conditions);
-  if (uniqueConditions.size !== 1 || conditions.includes(undefined)) {
-    return null;
+  let condition: ProductCondition | undefined;
+  for (const tag of tags) {
+    if (!Object.hasOwn(CONDITION_TAGS, tag)) {
+      continue;
+    }
+    const taggedCondition = CONDITION_TAGS[tag];
+    if (condition !== undefined && condition !== taggedCondition) {
+      return null;
+    }
+    condition = taggedCondition;
   }
-  return conditions[0] ?? null;
+  // Rozaya's inventory is pre-owned unless a recognized tag says otherwise.
+  return condition ?? "used";
 }
 
 function plainText(value: string, maxLength: number): string {
@@ -155,7 +160,7 @@ function renderItem(product: MerchantProduct, origin: string): ItemResult {
   }
   const condition = getProductCondition(product.tags);
   if (!condition) {
-    return { reason: "Missing, conflicting or unsupported condition tags." };
+    return { reason: "Conflicting condition tags." };
   }
   const shippingWeight = formatShippingWeight(
     variant.weight,

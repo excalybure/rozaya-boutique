@@ -47,12 +47,13 @@ shipping settings, or international restrictions.
 - The feed explicitly requests US/English Shopify context and requires positive
   USD prices with at most two decimal places. It does not round another
   currency or invent a country-specific price.
-- Conditions come only from explicit tags. `condition:new`, `condition:used`
-  and `condition:refurbished` map directly. The owner confirmed that
-  `condition:excellent` and `condition:good` mean **used/pre-owned**. Product
-  pages display the same condition and include it in their offer structured
-  data. Unknown, missing or conflicting condition tags are excluded, not
-  assumed to mean new.
+- The catalog is pre-owned, so a product without a recognized condition tag is
+  sent to Google as `used`. The grades `condition:excellent`,
+  `condition:very-good`, and `condition:good` also map to `used`.
+  `condition:new`, `condition:used`, and `condition:refurbished` map directly.
+  Unrecognized tags don't override a recognized tag. Recognized tags that map
+  to different conditions still exclude the item from the feed. Product pages
+  use the same condition for their label and offer structured data.
 - No brand, GTIN, MPN, `identifier_exists=no`, shipping rate, tax amount, gender,
   age group, material or Google product category is invented. The current
   catalog has no barcodes, all vendor values are the reseller's name, and maker
