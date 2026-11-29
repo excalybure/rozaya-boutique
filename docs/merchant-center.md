@@ -44,6 +44,9 @@ shipping settings, or international restrictions.
 - Product title, plain-text description, featured image, product type, variant
   price and sale availability come from Shopify. Out-of-stock items remain in
   the feed with `out_of_stock`; they are not relabeled as available.
+- A product page with exactly one variant publishes a single Schema.org `Offer`
+  with its canonical product URL and the variant's price, currency and
+  availability. The feed is unchanged by this markup.
 - The feed explicitly requests US/English Shopify context and requires positive
   USD prices with at most two decimal places. It does not round another
   currency or invent a country-specific price.
@@ -146,8 +149,11 @@ catalog count. `MERCHANT_EXPECTED_ZERO_WEIGHTS` and
 `MERCHANT_EXPECTED_SHIPPING_WEIGHT` can check an explicitly expected provisional
 snapshot (initially `323` and `3.000 oz`). Run
 `node --test tests/merchant-feed-browser.test.mjs`. The tests
-parse the actual XML, check all items and follow first/middle/last landing and
-image links without adding to cart or submitting anything to Google.
+parse the actual XML, check all items, and compare sampled product pages and
+their `Offer` markup with the feed (including both stock states when present).
+They check image links without adding to cart or submitting anything to Google.
+For a publicly reachable deployment, check representative product URLs with
+[Google's Rich Results Test](https://search.google.com/test/rich-results).
 
 ## References
 

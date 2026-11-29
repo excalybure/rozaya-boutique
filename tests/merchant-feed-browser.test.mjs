@@ -136,15 +136,23 @@ test(
 );
 
 test(
-  "sample landing pages agree with feed prices, titles, condition and canonical URL; images load",
+  "sample landing pages and single offers agree with the feed; images load",
   { skip: !modulePath },
   async (t) => {
     const context = await browser.newContext({ locale: "en-US" });
     t.after(() => context.close());
     const items = await readFeed(context);
-    const indices = [
-      ...new Set([0, Math.floor(items.length / 2), items.length - 1]),
-    ];
+    const indices = new Set([
+      0,
+      Math.floor(items.length / 2),
+      items.length - 1,
+    ]);
+    for (const availability of ["in_stock", "out_of_stock"]) {
+      const index = items.findIndex(
+        (item) => item.availability === availability,
+      );
+      if (index !== -1) indices.add(index);
+    }
     const labels = {
       new: "New",
       used: "Pre-owned",
@@ -169,10 +177,11 @@ test(
         .replace(/\s+/g, " ")
         .trim();
       assert.equal(Array.from(visibleTitle).slice(0, 150).join(""), item.title);
+      const [amount, currency] = item.price.split(" ");
       const price = new Intl.NumberFormat("en-US", {
         style: "currency",
-        currency: "USD",
-      }).format(Number.parseFloat(item.price));
+        currency,
+      }).format(Number(amount));
       assert.ok(
         await page.getByText(price, { exact: true }).count(),
         item.link,
@@ -183,17 +192,25 @@ test(
           .first()
           .textContent(),
       );
+      assert.equal(jsonLd["@type"], "Product");
+      const offer = jsonLd.offers;
+      assert.equal(offer["@type"], "Offer", item.link);
+      assert.equal(offer.url, item.link);
+      assert.equal(Number(offer.price), Number(amount), item.link);
+      assert.equal(offer.priceCurrency, currency, item.link);
+      assert.ok(
+        !Object.hasOwn(offer, "lowPrice") && !Object.hasOwn(offer, "highPrice"),
+      );
       assert.equal(
-        jsonLd.offers.itemCondition,
+        offer.availability,
+        item.availability === "in_stock"
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+        item.link,
+      );
+      assert.equal(
+        offer.itemCondition,
         `https://schema.org/${schema[item.condition]}`,
-      );
-      assert.equal(
-        Number(jsonLd.offers.lowPrice),
-        Number.parseFloat(item.price),
-      );
-      assert.equal(
-        Number(jsonLd.offers.highPrice),
-        Number.parseFloat(item.price),
       );
       await page
         .locator('head link[rel="canonical"]')

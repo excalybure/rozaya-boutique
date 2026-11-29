@@ -18,6 +18,10 @@ const CONDITION_SCHEMA_URLS = {
   refurbished: "https://schema.org/RefurbishedCondition",
 };
 
+function getProductCanonicalUrl(handle: string) {
+  return getCanonicalUrl(`/product/${encodeURIComponent(handle)}`);
+}
+
 export async function generateMetadata(props: {
   params: Promise<{ handle: string }>;
 }): Promise<Metadata> {
@@ -28,9 +32,7 @@ export async function generateMetadata(props: {
 
   const { url, width, height, altText: alt } = product.featuredImage || {};
   const indexable = !product.tags.includes(HIDDEN_PRODUCT_TAG);
-  const canonical = getCanonicalUrl(
-    `/product/${encodeURIComponent(product.handle)}`,
-  );
+  const canonical = getProductCanonicalUrl(product.handle);
 
   return {
     title: getProductMetadataTitle(product.title, product.seo.title),
@@ -69,6 +71,11 @@ export default async function ProductPage(props: {
   if (!product) return notFound();
 
   const condition = getProductCondition(product.tags);
+  const variant = product.variants.length === 1 ? product.variants[0] : null;
+  const availability =
+    (variant?.availableForSale ?? product.availableForSale)
+      ? "https://schema.org/InStock"
+      : "https://schema.org/OutOfStock";
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -76,13 +83,20 @@ export default async function ProductPage(props: {
     description: product.description,
     image: product.featuredImage.url,
     offers: {
-      "@type": "AggregateOffer",
-      availability: product.availableForSale
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-      priceCurrency: product.priceRange.minVariantPrice.currencyCode,
-      highPrice: product.priceRange.maxVariantPrice.amount,
-      lowPrice: product.priceRange.minVariantPrice.amount,
+      ...(variant
+        ? {
+            "@type": "Offer",
+            url: getProductCanonicalUrl(product.handle),
+            price: variant.price.amount,
+            priceCurrency: variant.price.currencyCode,
+          }
+        : {
+            "@type": "AggregateOffer",
+            priceCurrency: product.priceRange.minVariantPrice.currencyCode,
+            highPrice: product.priceRange.maxVariantPrice.amount,
+            lowPrice: product.priceRange.minVariantPrice.amount,
+          }),
+      availability,
       ...(condition ? { itemCondition: CONDITION_SCHEMA_URLS[condition] } : {}),
     },
   };
