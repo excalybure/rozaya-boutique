@@ -7,6 +7,7 @@ import {
   idLinkedCollections,
   jewelrySets,
   renamedCollections,
+  under100,
 } from "lib/categories";
 import {
   getCatalogPage,
@@ -90,6 +91,11 @@ function titleFromHandle(handle: string) {
 }
 
 async function getCategory(handle: string) {
+  // Keep the old handle for Shopify lookups, not as a public price category.
+  if (handle === under100.legacyHandle) {
+    notFound();
+  }
+
   const collection = await getCollection(handle);
   const linked = idLinkedCollections.find((entry) => entry.handle === handle);
   if (

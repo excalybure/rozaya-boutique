@@ -17,7 +17,7 @@ export const signedCostumeJewelry = {
   legacyHandle: "under-2000",
 };
 
-const under100 = {
+export const under100 = {
   handle: "under-100",
   href: "/search/under-100",
   title: "Under $100",

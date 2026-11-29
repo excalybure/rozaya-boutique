@@ -105,8 +105,8 @@ not products from another collection. The retired `/search/diamond` and
 `/search/gold-jewelry` URLs redirect to Shop all.
 
 **Under $100** is at `/search/under-100`. Shopify kept its original handle,
-`under-500`, when the title changed. Both Shopify handles are supported, and
-the old storefront URL redirects permanently to the new one.
+`under-500`, when the title changed. The storefront supports that handle for
+Shopify lookups only; `/search/under-500` no longer serves a collection or redirects.
 
 **Signed Costume Jewelry** loads products from its published Shopify collection at
 `/search/signed-costume-jewelry`. The storefront also supports the collection's

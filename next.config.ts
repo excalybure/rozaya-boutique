@@ -1,15 +1,18 @@
-import { renamedCollections, retiredCollectionHandles } from "./lib/categories";
+import {
+  retiredCollectionHandles,
+  signedCostumeJewelry,
+} from "./lib/categories";
 import { getCanonicalRedirects } from "./lib/seo";
 
 export default {
   async redirects() {
     return [
       ...getCanonicalRedirects(),
-      ...renamedCollections.map(({ legacyHandle, href }) => ({
-        source: `/search/${legacyHandle}`,
-        destination: href,
+      {
+        source: `/search/${signedCostumeJewelry.legacyHandle}`,
+        destination: signedCostumeJewelry.href,
         permanent: true,
-      })),
+      },
       ...retiredCollectionHandles.map((handle) => ({
         source: `/search/${handle}`,
         destination: "/search",
