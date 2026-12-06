@@ -238,8 +238,12 @@ browser sale/sharing opt-out. The Shopify-hosted banner uses the shop's regional
 settings and handles applicable GPC signals. Existing `SHOPIFY_STORE_DOMAIN`
 and the **public** `SHOPIFY_STOREFRONT_ACCESS_TOKEN` configure it. The public
 token is intentionally sent to the browser; Admin and private Storefront tokens
-are rejected. Do not replace this with private credentials. No advertising
-pixels or analytics events are added.
+are rejected. Do not replace this with private credentials.
+
+The storefront loads Google Analytics 4 directly (`G-TRN9M05P8C`) only when
+Shopify allows analytics. Withdrawing analytics permission reloads the page
+without the tag. No Tag Manager container is needed. After deployment, verify
+a permitted visit in GA4 Realtime.
 
 The SDK uses Shopify's session-backed headless configuration and the same-origin
 `POST /api/unstable/graphql.json` transport. The proxy targets only the configured

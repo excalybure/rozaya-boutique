@@ -5,6 +5,7 @@ import {
   type CustomerPrivacy,
   type PrivacyConfig,
 } from "lib/privacy/customer-privacy";
+import { syncGoogleAnalytics } from "lib/privacy/google-analytics";
 import {
   createContext,
   useContext,
@@ -56,6 +57,14 @@ export default function PrivacyProvider({
       active = false;
     };
   }, [config]);
+
+  useEffect(() => {
+    if (!privacy) return;
+    const sync = () => syncGoogleAnalytics(privacy);
+    document.addEventListener("visitorConsentCollected", sync);
+    sync();
+    return () => document.removeEventListener("visitorConsentCollected", sync);
+  }, [privacy]);
 
   return (
     <PrivacyContext.Provider value={{ config, privacy, error }}>
