@@ -28,45 +28,47 @@
   color-scheme: light;
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 1.5rem;
-  background: var(--color-cream);
-  color: var(--color-charcoal);
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 1.5rem;
+    background: var(--color-cream);
+    color: var(--color-charcoal);
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--color-cream);
+    color: var(--color-charcoal);
+    font-family: var(--font-inter), Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-burgundy);
+    font-family: var(--font-playfair), Georgia, serif;
+    font-weight: 400;
+  }
+
+  ::selection {
+    background: rgb(184 134 11 / 24%);
+    color: var(--color-burgundy-dark);
+  }
+
+  a,
+  input,
+  button {
+    @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-cream;
+  }
 }
 
 html:has(dialog[data-product-photo-lightbox][open]) {
   overflow: hidden;
-}
-
-body {
-  min-height: 100vh;
-  background: var(--color-cream);
-  color: var(--color-charcoal);
-  font-family: var(--font-inter), Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  color: var(--color-burgundy);
-  font-family: var(--font-playfair), Georgia, serif;
-  font-weight: 400;
-}
-
-::selection {
-  background: rgb(184 134 11 / 24%);
-  color: var(--color-burgundy-dark);
-}
-
-a,
-input,
-button {
-  @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-cream;
 }
 
 @supports (font: -apple-system-body) and (-webkit-appearance: none) {

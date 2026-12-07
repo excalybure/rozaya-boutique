@@ -2,8 +2,10 @@ import { AddToCart } from "components/cart/add-to-cart";
 import Price from "components/price";
 import Prose from "components/prose";
 import { ReturnPolicyNotice } from "components/return-policy-notice";
+import { SoldProductSignup } from "components/subscribers/sold-product-signup";
 import { getProductCondition } from "lib/merchant/feed";
 import { Product } from "lib/shopify/types";
+import { getSubscriberUiConfig } from "lib/subscribers/config";
 import type { ReactNode } from "react";
 import { SoldBadge } from "./sold-badge";
 import { VariantSelector } from "./variant-selector";
@@ -22,6 +24,9 @@ export function ProductDescription({
   product: Product;
 }) {
   const condition = getProductCondition(product.tags);
+  const subscriberUi = !product.availableForSale
+    ? getSubscriberUiConfig()
+    : null;
   return (
     <>
       <div className="mb-6 flex flex-col border-b border-burgundy/15 pb-6">
@@ -58,6 +63,9 @@ export function ProductDescription({
       <div className="space-y-3">
         {product.availableForSale ? <ReturnPolicyNotice /> : null}
         <AddToCart product={product} />
+        {!product.availableForSale && subscriberUi?.enabled ? (
+          <SoldProductSignup turnstileSiteKey={subscriberUi.turnstileSiteKey} />
+        ) : null}
       </div>
     </>
   );

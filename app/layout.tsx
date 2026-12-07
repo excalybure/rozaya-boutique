@@ -2,11 +2,13 @@ import { CartProvider } from "components/cart/cart-context";
 import Footer from "components/layout/footer";
 import { Navbar } from "components/layout/navbar";
 import PrivacyProvider from "components/privacy/provider";
+import { CollectorSlideIn } from "components/subscribers/collector-slide-in";
 import { getPrivacyConfig } from "lib/privacy/config";
 import { getCart } from "lib/shopify";
+import { getSubscriberUiConfig } from "lib/subscribers/config";
 import { baseUrl } from "lib/utils";
 import { Cormorant_Garamond, Inter, Playfair_Display } from "next/font/google";
-import { ReactNode } from "react";
+import { ReactNode, Suspense } from "react";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -58,6 +60,7 @@ export default async function RootLayout({
 }) {
   // Don't await the fetch, pass the Promise to the context provider
   const cart = getCart();
+  const subscriberUi = getSubscriberUiConfig();
   const htmlClass = `${playfair.variable} ${cormorant.variable} ${inter.variable} bg-cream text-charcoal`;
   // Extensions such as LanguageTool can add attributes to <html> before hydration.
   return (
@@ -68,6 +71,13 @@ export default async function RootLayout({
             <Navbar />
             <main>{children}</main>
             <Footer />
+            {subscriberUi.enabled ? (
+              <Suspense fallback={null}>
+                <CollectorSlideIn
+                  turnstileSiteKey={subscriberUi.turnstileSiteKey}
+                />
+              </Suspense>
+            ) : null}
             <Toaster closeButton />
           </CartProvider>
         </PrivacyProvider>

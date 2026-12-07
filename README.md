@@ -87,6 +87,32 @@ For the private Admin API catalog audit and SEO preview, use the separate
 [Shopify catalog maintenance tool](docs/shopify-catalog-maintenance.md).
 Its credentials are not part of the storefront or its deployment.
 
+### Collector's List email signup (`/api/subscribe`)
+
+The storefront includes an email-only **Collector's List** signup (footer band,
+sold-item product page card, and a dismissible delayed corner slide-in) backed
+by `POST /api/subscribe`. Subscribers are stored directly in **Shopify
+Customers** with `emailMarketingConsent = SUBSCRIBED` and tagged
+`collector-list` plus `source:footer` / `source:sold-product` /
+`source:slide-in`.
+
+To activate the signup placements and endpoint, configure a **separate**,
+least-privilege Shopify custom app (`read_customers` and `write_customers`
+only—never reuse the local catalog maintenance app):
+
+- `SHOPIFY_SUBSCRIBERS_CLIENT_ID`: server-only client ID
+- `SHOPIFY_SUBSCRIBERS_CLIENT_SECRET`: server-only client secret (store as a
+  Vercel Secret; never `NEXT_PUBLIC_`)
+- Optional bot protection via **Cloudflare Turnstile** (recommended for
+  production; both variables must be set together):
+  - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: public Turnstile site key
+  - `TURNSTILE_SECRET_KEY`: server-only Turnstile secret key
+
+When `SHOPIFY_SUBSCRIBERS_CLIENT_ID` or `SHOPIFY_SUBSCRIBERS_CLIENT_SECRET` is
+unset, the UI placements remain hidden and `/api/subscribe` returns `503`. To
+adjust the displayed offer percentage or wording, edit `lib/subscribers/offer.ts`
+and keep the Shopify discount code and Welcome email in sync.
+
 The homepage shows "Pieces to keep close" automatically when the Shopify
 collection `hidden-homepage-featured-items` contains at least four products
 with images that are visible to the Headless sales channel. Add or remove

@@ -1,5 +1,7 @@
+import { FooterSignupBand } from "components/subscribers/footer-signup-band";
 import { allJewelry, categories } from "lib/categories";
 import { policyPages } from "lib/policies";
+import { getSubscriberUiConfig } from "lib/subscribers/config";
 import Link from "next/link";
 
 const shopLinks = [
@@ -11,9 +13,13 @@ const shopLinks = [
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const subscriberUi = getSubscriberUiConfig();
 
   return (
     <footer className="bg-burgundy text-cream">
+      {subscriberUi.enabled ? (
+        <FooterSignupBand turnstileSiteKey={subscriberUi.turnstileSiteKey} />
+      ) : null}
       <div className="mx-auto grid max-w-7xl gap-12 px-6 py-14 sm:px-10 md:grid-cols-[1.2fr_0.8fr_0.8fr] md:gap-16 lg:px-16 lg:py-20">
         <div>
           <Link href="/" className="inline-flex flex-col">
