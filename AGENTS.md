@@ -140,6 +140,10 @@ payment details.
   workflow, and Etsy-import handoff.
 - [docs/brand-and-storefront.md](docs/brand-and-storefront.md) — Brand voice,
   policy posture, collection/handle routing map, and storefront UI conventions.
+- [marketing/README.md](marketing/README.md) — Traffic orchestration plan:
+  roadmap, content engine, UTM/measurement, and per-channel playbooks
+  (Pinterest, Instagram, Facebook, YouTube Shorts, TikTok, communities,
+  marketplaces).
 
 ### Technical & Compliance References
 
