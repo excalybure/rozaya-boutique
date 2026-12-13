@@ -52,6 +52,8 @@ export const metadata = {
     type: "website",
   },
   robots: { follow: true, index: true },
+  // Pinterest domain claim for rozaya-boutique.com (homepage <head>).
+  other: { "p:domain_verify": "d0285118bc7fb5535d5c43981e909c55" },
 };
 export default async function RootLayout({
   children,
