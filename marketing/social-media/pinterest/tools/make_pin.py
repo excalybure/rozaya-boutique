@@ -1,0 +1,150 @@
+"""Build a 1000x1500 Pinterest pin: unaltered product photo on top, brand panel below.
+
+The product photo is only cropped and scaled, never retouched. Requires Pillow.
+If the source photo carries an IPTC "trainedAlgorithmicMedia" XMP tag, that tag is
+copied into the output PNG so the provenance is not silently dropped.
+
+Usage:
+  py make_pin.py PHOTO OUT --title "Line one|Line two" --subtitle "..." --price "$385"
+    [--focus-x 0.5] [--focus-y 0.5] [--zoom 1.0] [--photo-h 1070] [--count "One only"]
+
+--zoom crops tighter around the focus point. --photo-h shortens the photo area (for
+square sources, 1000 shows the whole image without cropping the sides).
+"""
+
+import argparse
+import re
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL.PngImagePlugin import PngInfo
+
+ROOT = Path(__file__).resolve().parents[4]
+FONTS = Path("C:/Windows/Fonts")
+ROSE = ROOT / "brand-images" / "Rose 1. Signature layered rose@2x.png"
+
+W, H = 1000, 1500
+PHOTO_H = 1070
+PANEL = (74, 14, 24)
+GOLD = (212, 175, 95)
+CREAM = (255, 251, 244)
+TEXT_X = 260
+
+
+def font(name, size):
+    return ImageFont.truetype(str(FONTS / name), size)
+
+
+def cover(photo, width, height, focus_x=0.5, focus_y=0.5, zoom=1.0):
+    """Crop the largest box with the target aspect (shrunk by zoom), then scale."""
+    aspect = width / height
+    box_w = min(photo.width, photo.height * aspect) / zoom
+    box_h = box_w / aspect
+    left = round((photo.width - box_w) * focus_x)
+    top = round((photo.height - box_h) * focus_y)
+    box = (left, top, round(left + box_w), round(top + box_h))
+    return photo.crop(box).resize((width, height), Image.LANCZOS)
+
+
+def source_xmp(path):
+    """Return the AI-provenance XMP packet from the source file, if it has one."""
+    raw = Path(path).read_bytes().decode("latin1")
+    packet = re.search(r"<x:xmpmeta.*?</x:xmpmeta>", raw, re.S)
+    if packet and "trainedAlgorithmicMedia" in packet.group(0):
+        return packet.group(0)
+    return None
+
+
+def tracked(draw, xy, text, fnt, fill, tracking):
+    x, y = xy
+    for ch in text:
+        draw.text((x, y), ch, font=fnt, fill=fill)
+        x += fnt.getlength(ch) + tracking
+
+
+def build(
+    photo_path,
+    out_path,
+    title,
+    subtitle,
+    price,
+    focus_x=0.5,
+    focus_y=0.5,
+    zoom=1.0,
+    photo_h=PHOTO_H,
+    count="One only",
+):
+    canvas = Image.new("RGB", (W, H), PANEL)
+    photo = Image.open(photo_path).convert("RGB")
+    canvas.paste(cover(photo, W, photo_h, focus_x, focus_y, zoom), (0, 0))
+
+    draw = ImageDraw.Draw(canvas)
+    draw.rectangle((0, photo_h, W, photo_h + 2), fill=(198, 157, 67))
+
+    # A shorter photo leaves a taller panel; shift the text down to stay balanced.
+    shift = (PHOTO_H - photo_h) // 2
+
+    # Crest, feathered into the panel so its square edge does not show.
+    size = 220
+    crest = Image.open(ROSE).convert("RGB").resize((size, size), Image.LANCZOS)
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).ellipse((14, 14, size - 14, size - 14), fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(22))
+    canvas.paste(crest, (28, 1174 + shift), mask)
+
+    y = 1140 + shift
+    for line in title.split("|"):
+        draw.text((TEXT_X, y), line, font=font("NotoSerif-Regular.ttf", 59), fill=CREAM)
+        y += 72
+    draw.text(
+        (TEXT_X, y + 6),
+        subtitle,
+        font=font("NotoSerif-Italic.ttf", 36),
+        fill=(255, 241, 234),
+    )
+    draw.text(
+        (TEXT_X, y + 66),
+        f"{price} \u00b7 {count}",
+        font=font("NotoSerif-Regular.ttf", 39),
+        fill=GOLD,
+    )
+    tracked(
+        draw,
+        (TEXT_X, y + 130),
+        "ROZAYA BOUTIQUE",
+        font("NotoSans-Regular.ttf", 30),
+        (255, 247, 246),
+        7.5,
+    )
+    info = PngInfo()
+    xmp = source_xmp(photo_path)
+    if xmp:
+        info.add_itxt("XML:com.adobe.xmp", xmp)
+    canvas.save(out_path, pnginfo=info)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("photo")
+    p.add_argument("out")
+    p.add_argument("--title", required=True, help="Use | for a line break")
+    p.add_argument("--subtitle", required=True)
+    p.add_argument("--price", required=True)
+    p.add_argument("--focus-x", type=float, default=0.5)
+    p.add_argument("--focus-y", type=float, default=0.5)
+    p.add_argument("--zoom", type=float, default=1.0)
+    p.add_argument("--photo-h", type=int, default=PHOTO_H)
+    p.add_argument("--count", default="One only")
+    a = p.parse_args()
+    build(
+        a.photo,
+        a.out,
+        a.title,
+        a.subtitle,
+        a.price,
+        a.focus_x,
+        a.focus_y,
+        a.zoom,
+        a.photo_h,
+        a.count,
+    )
