@@ -20,6 +20,8 @@ need no new shooting.
 Zeely and similar tools may be used for:
 
 - slow zooms, pans, and transitions on real photos
+- AI-generated models wearing the piece
+- small touch-ups to photos (lighting, background, dust, minor cleanup)
 - background music, captions, and voiceover
 - caption and script drafts (always checked against the listing)
 
@@ -27,12 +29,11 @@ Not allowed:
 
 - generating or redrawing the jewelry, or changing color, stones, engraving, or
   hallmarks
-- an AI-generated person "wearing" the piece, presented as the real item
 - any image-to-video effect that visibly warps the piece (review every clip)
 
-When a clip contains realistic AI-generated or altered content, turn on the
-platform's AI-content label (YouTube, TikTok, and Meta each have one). The site's
-Legal Notice already discloses digitally edited photo backgrounds.
+Label realistic AI-generated or altered content only where the platform requires
+it (YouTube, TikTok, and Meta each have a setting and their own rules). The
+site's Legal Notice already discloses digitally edited photo backgrounds.
 
 ## Video Formats
 

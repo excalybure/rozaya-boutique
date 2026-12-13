@@ -72,22 +72,37 @@ These come from [AGENTS.md](../AGENTS.md) and the privacy architecture.
 
 1. **No invented facts.** Do not state metal purity, gemstone identity, maker,
    era, weight, or provenance unless the Shopify listing already states it.
-2. **AI must not alter the piece.** AI may add motion, background, music,
-   captions, or voiceover. It must not generate, restyle, or "improve" the
-   jewelry itself, and must not show a generated model wearing it as if it were
-   the real item. See [content/](content/README.md#ai-rules).
-3. **Label realistic AI-generated or altered content** using each platform's
-   disclosure setting.
+2. **AI must not alter the piece.** AI may add motion, background, models,
+   music, captions, voiceover, and small touch-ups. It must not generate,
+   restyle, or change the color, stones, engraving, or hallmarks of the jewelry
+   itself. A generated model may wear the piece. See
+   [content/](content/README.md#ai-rules).
+3. **Label realistic AI-generated or altered content only if the platform
+   requires it**, using that platform's disclosure setting.
 4. **No advertising pixels** (Meta, TikTok, Pinterest tag, and similar) without
    owner approval and an update to the privacy disclosures. GA4 stays
    consent-gated. Organic posting with UTM links needs no pixel.
-5. **No off-platform steering on marketplaces.** Do not put the website URL or a
-   QR code in marketplace listings, messages, or live shows.
+5. **Follow each marketplace's link policy.** Where a marketplace allows the
+   website URL or a QR code (listings, profile, messages, live shows, inserts),
+   using it is fine. Where it does not, leave it out.
 6. **Customer-facing claims match store policy.** No change-of-mind returns,
    7-day issue reporting, and the 30-day independent-appraisal guarantee. Do
    not promise anything else.
 7. **Do not publish, post, or change live accounts or products without owner
    confirmation.** Drafts live in this folder; posting is a manual step.
+
+### Note: What Is an Advertising Pixel?
+
+An advertising pixel is a small tracking script from an ad platform (Meta Pixel,
+TikTok Pixel, Pinterest Tag) that you install on your website.
+
+- It reports who visits and buys back to that platform, which is what lets the
+  platform measure ads and retarget visitors.
+- It sets ad-tracking cookies. That conflicts with the consent-gated GA4 setup
+  and would mean updating the privacy disclosures.
+- You don't need one for organic posting. UTM links and GA4 already show which
+  pins and videos bring traffic. A pixel only matters once you run paid ads that
+  optimize on sales.
 
 ## Who Does What
 

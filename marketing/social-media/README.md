@@ -25,7 +25,7 @@ Threads can be added later with almost no extra work if Instagram is active.
       plus the tagged website link.
 - [ ] Add the support email `support@rozaya-boutique.com` where a contact
       field exists.
-- [ ] Turn on the AI-content label option when posting AI-assisted videos.
+- [ ] Use the AI-content label only where the platform requires it.
 - [ ] Do not install the platform's tracking pixel on the website.
 - [ ] Store credentials in a password manager, not in this repo.
 

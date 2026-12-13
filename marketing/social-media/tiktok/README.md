@@ -10,7 +10,7 @@ purchase intent, and it takes consistency before results appear.
 - [ ] Same handle, logo, and bio. Add the tagged website link if the account
       qualifies for a bio link
       (`utm_source=tiktok&utm_medium=social&utm_campaign=profile&utm_content=bio`).
-- [ ] Turn on the AI-generated content label when applicable.
+- [ ] Use the AI-generated content label only where TikTok requires it.
 - [ ] Do not install the TikTok Pixel.
 
 ## Content

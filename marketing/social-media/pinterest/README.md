@@ -56,4 +56,4 @@ Always use a UTM link
 ## Boundaries
 
 - Pinterest's rules apply to claims and AI-generated imagery; label AI content
-  and keep the real item visible.
+  only where Pinterest requires it, and keep the real item visible.

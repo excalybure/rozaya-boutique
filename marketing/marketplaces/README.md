@@ -1,8 +1,9 @@
 # Marketplaces: Sales Channels, Not Traffic Sources
 
 Rozaya has accounts on Etsy and eBay and probably on Poshmark, Mercari, Depop,
-and Vinted. These platforms generally forbid steering buyers to another site to
-complete a purchase, and violations can lead to suspension.
+and Vinted. These platforms generally restrict steering buyers to another site to
+complete a purchase, and violations can lead to suspension. Where a platform's
+policy allows a link or QR code, using it is fine.
 
 **Policies change and differ in the details. Read each platform's current seller
 policy before doing anything that points off-platform.** This file records the
@@ -10,8 +11,9 @@ safe default and open questions, not legal advice.
 
 ## Safe Default
 
-- Do **not** put the website URL, a QR code, or "find me elsewhere" language in
-  listings, listing photos, messages, or live shows.
+- Put the website URL, a QR code, or "find me elsewhere" language in listings,
+  listing photos, messages, or live shows only where that platform's current
+  policy allows it. Where it is not allowed or unclear, leave it out.
 - Use the same brand name, logo, and style everywhere so interested buyers can
   search for Rozaya Boutique themselves.
 - Treat these accounts as extra sales channels and as a place to earn

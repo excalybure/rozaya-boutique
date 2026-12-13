@@ -125,6 +125,6 @@ now.
 | --------------------------------------------- | ---------------------------------------------------------------------- |
 | Posting stops after a few weeks               | Small batches, a fixed weekly slot, reuse each asset on every channel  |
 | Sold one-of-a-kind items waste a pin or video | Link mostly to collections; sold items stay live with a **Sold** badge |
-| AI video misrepresents an item                | Motion-only effects, owner reviews every clip against the real photos  |
-| Account suspended for off-platform steering   | Never put the URL or QR code in marketplace listings or shows          |
+| AI video misrepresents an item                | No change to the piece itself; owner reviews every clip against photos |
+| Account suspended for off-platform steering   | Use the URL or QR code only where the marketplace's policy allows it   |
 | Low-quality traffic from broad social         | Prefer Pinterest, collection pages, and collector communities          |

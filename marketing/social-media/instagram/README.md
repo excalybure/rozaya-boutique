@@ -33,6 +33,6 @@ link on the relevant collection during a campaign.
 
 ## Boundaries
 
-- Use Meta's AI-content label when applicable.
+- Use Meta's AI-content label only where Meta requires it.
 - Do not buy followers, join engagement pods, or use unverified claims in
   captions.
