@@ -81,20 +81,32 @@ def build(
     draw = ImageDraw.Draw(canvas)
     draw.rectangle((0, photo_h, W, photo_h + 2), fill=(198, 157, 67))
 
-    # A shorter photo leaves a taller panel; shift the text down to stay balanced.
-    shift = (PHOTO_H - photo_h) // 2
+    title_font = font("NotoSerif-Regular.ttf", 59)
+    brand_font = font("NotoSans-Regular.ttf", 30)
+    lines = title.split("|")
 
-    # Crest, feathered into the panel so its square edge does not show.
+    # Center the text block vertically in the panel below the photo, so a shorter
+    # or taller photo leaves equal space above and below the text. Offsets are
+    # relative to the first title line's y position (y0).
+    block_top = title_font.getbbox(lines[0])[1]
+    last_line_y = 72 * len(lines) + 130
+    block_bottom = last_line_y + brand_font.getbbox("ROZAYA BOUTIQUE")[3]
+    panel_top, panel_bottom = photo_h + 2, H
+    panel_mid = (panel_top + panel_bottom) / 2
+    y0 = round(panel_mid - (block_top + block_bottom) / 2)
+
+    # Crest, feathered into the panel so its square edge does not show. It is
+    # centered on the same line as the text block.
     size = 220
     crest = Image.open(ROSE).convert("RGB").resize((size, size), Image.LANCZOS)
     mask = Image.new("L", (size, size), 0)
     ImageDraw.Draw(mask).ellipse((14, 14, size - 14, size - 14), fill=255)
     mask = mask.filter(ImageFilter.GaussianBlur(22))
-    canvas.paste(crest, (28, 1174 + shift), mask)
+    canvas.paste(crest, (28, round(panel_mid - size / 2)), mask)
 
-    y = 1140 + shift
-    for line in title.split("|"):
-        draw.text((TEXT_X, y), line, font=font("NotoSerif-Regular.ttf", 59), fill=CREAM)
+    y = y0
+    for line in lines:
+        draw.text((TEXT_X, y), line, font=title_font, fill=CREAM)
         y += 72
     draw.text(
         (TEXT_X, y + 6),
@@ -112,7 +124,7 @@ def build(
         draw,
         (TEXT_X, y + 130),
         "ROZAYA BOUTIQUE",
-        font("NotoSans-Regular.ttf", 30),
+        brand_font,
         (255, 247, 246),
         7.5,
     )
