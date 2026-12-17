@@ -1,6 +1,31 @@
 # Board-Fill Pins (Batch 2)
 
-Status: **drafts, not posted**. Twenty-two product pins: fourteen new pins for the thin boards (1 to 14) and the eight original pins rebuilt after they were deleted (15 to 22). Every price, stock status and fact below comes from the live listing's structured data and description on 2026-12-12 for pins 1 to 14 and 2026-12-13 for pins 15 to 22; all showed `InStock`, used condition. Re-check stock and price before posting, since the price is baked into each image.
+Status: forty product pins.
+
+- **1 to 22:** on Pinterest, with UTM links, as of the public profile data read on 2026-12-15. Fourteen were new pins for the thin boards (1 to 14) and eight were original pins rebuilt after they were deleted (15 to 22). Facts come from each live listing's structured data and description on 2026-12-12 (1 to 14) and 2026-12-13 (15 to 22); all showed `InStock`, used condition. The price is baked into these images, so re-check it before reposting.
+- **23 to 32:** also on Pinterest. They were made from plain listing photos and are recorded here so the sheet covers every posted product pin.
+- **33 to 40:** drafts, not posted. They cover every in-stock listing over $300 that had no pin on 2026-12-15. These images carry no price.
+
+## Footer experiment (three versions of each product)
+
+Each product gets three pins that differ only in the image, to see whether the footer makes a difference. Title, description, alt text, tags, board and link are identical except for `utm_content`, which ends in the version so GA4 can tell them apart.
+
+| Version     | Image file                | `utm_content` ends in                 |
+| ----------- | ------------------------- | ------------------------------------- |
+| No footer   | `<name>-no-footer.png`    | `-no-footer`                          |
+| Footer only | `<name>-footer.png`       | `-footer`                             |
+| With price  | `<name>-footer-price.png` | nothing added (the original pin link) |
+
+Make the images with `tools/make_pin.py`: `--no-footer` for the photo-only pin, no `--price` for the footer without a price, `--price` for the footer with a price.
+
+Pinterest's topic-tag box only accepts its own suggestions. A phrase it does not know is replaced by an unrelated topic when you press Enter (it turned "vintage jewelry" into "Vintage Wallpaper"), so pick the matching suggestion from the list and check the final tags before publishing.
+
+Progress (2026-12-17): the footer experiment is posted for entries 1 to 40. Entry 1 went live on 2026-12-15. Entries 2 to 6 were posted one at a time earlier. The remaining queue (entries 7 to 40, 68 pins) was posted on 2026-12-17 after re-checking every listing (all `InStock`, prices unchanged from the 2026-12-14 check). Each new pin was read back from the public widget for board, description and image, and from its pin page for alt text, and all matched.
+
+- Entries 2 to 22 have the original baked-price pin plus new `-no-footer` and `-footer` pins. Entries 23 to 32 have the original photo pin plus new `-footer` and `-footer-price` pins. Entries 33 to 40 have the original footer pin plus new `-no-footer` and `-footer-price` pins.
+- Topic tags were not added to any pin. See [`../tags.md`](../tags.md) for the topics Pinterest accepts.
+- Entry 4: the two early pins had their images swapped relative to their links. On 2026-12-17 the links were swapped to match (the pin showing the footer image now ends `-footer`, the square one ends `-no-footer`). Pinterest warned that editing a link resets that pin's Pinterest engagement metrics.
+- Open: the older live pins for entries 36, 37, 39 and 40 sit on a different board from the one named in the sheet; the new pins use the sheet's board.
 
 ## How to post
 
@@ -8,13 +33,15 @@ Status: **drafts, not posted**. Twenty-two product pins: fourteen new pins for t
 2. Use the tagged link exactly as given. If Pinterest rejects a long link, paste it again or use the plain product URL.
 3. After posting, **save** the pin to the board listed under _Also save to_ (Pinterest saves keep the same link).
 4. Pins 15 to 22 are the original pins that were deleted from Pinterest and rebuilt, so post them like the rest. Their prices and stock were re-checked on 2026-12-13 (all `InStock`).
+5. Pins 33 to 40 have no price on the image. Re-check that each listing is still in stock first.
 
 ## Pins
 
 ### 1. Art Deco Sterling Silver Amethyst and Marcasite Pendant Necklace
 
-- **Image:** [`pins/art-deco-amethyst-marcasite-silver-pendant-necklace.png`](art-deco-amethyst-marcasite-silver-pendant-necklace.png) ($75)
+- **Images:** no footer [`art-deco-amethyst-marcasite-silver-pendant-necklace-no-footer.png`](art-deco-amethyst-marcasite-silver-pendant-necklace-no-footer.png) | footer, no price [`art-deco-amethyst-marcasite-silver-pendant-necklace-footer.png`](art-deco-amethyst-marcasite-silver-pendant-necklace-footer.png) | footer with price ($75) [`art-deco-amethyst-marcasite-silver-pendant-necklace-footer-price.png`](art-deco-amethyst-marcasite-silver-pendant-necklace-footer-price.png)
 - **Board:** Art Deco Jewelry | **Also save to:** Necklaces
+- **Posted (2026-12-15):** no footer `…900540`, footer `…900587`, footer with price `…842349`
 
 **Title:**
 
@@ -40,10 +67,24 @@ Silver pendant with a large rectangular purple amethyst in a frame of small dark
 art deco jewelry, art deco necklace, amethyst necklace, marcasite jewelry, sterling silver necklace, purple gemstone jewelry, silver pendant necklace, vintage jewelry
 ```
 
-**Link:**
+Tags actually applied to the two new pins (the only ones Pinterest accepted as real topics): Art Deco Jewelry, Amethyst, Silver Pendant.
+
+**Link (footer with price, the original pin):**
 
 ```text
 https://rozaya-boutique.com/product/artisan-art-deco-silver-large-amethyst-pendant-with-chain-signed?utm_source=pinterest&utm_medium=social&utm_campaign=art-deco&utm_content=pin-art-deco-amethyst-marcasite-silver-pendant-necklace
+```
+
+**Link (no footer):**
+
+```text
+https://rozaya-boutique.com/product/artisan-art-deco-silver-large-amethyst-pendant-with-chain-signed?utm_source=pinterest&utm_medium=social&utm_campaign=art-deco&utm_content=pin-art-deco-amethyst-marcasite-silver-pendant-necklace-no-footer
+```
+
+**Link (footer, no price):**
+
+```text
+https://rozaya-boutique.com/product/artisan-art-deco-silver-large-amethyst-pendant-with-chain-signed?utm_source=pinterest&utm_medium=social&utm_campaign=art-deco&utm_content=pin-art-deco-amethyst-marcasite-silver-pendant-necklace-footer
 ```
 
 ### 2. Art Deco Sterling Silver Onyx
@@ -504,7 +545,7 @@ https://rozaya-boutique.com/product/vintage-les-bernard-large-cuff-enamel-bracel
 ## Notes
 
 - Wording follows each listing. Maker and material claims (Dior, Ballou, Les Bernard, Ellen Designs, Navajo, larimar, 14K, 18K, tiger's eye) are the listing's, not independently verified. Check them before posting.
-- Alt text describes what the photo shows. It was written from the photos, so skim it for accuracy.
+- Alt text is a draft and has not been checked against the photos, so verify it before use.
 - Source photos for these pins are in `assets/sources/`. Most carry the IPTC AI-source tag, and `tools/make_pin.py` copies that tag into each PNG.
 - Victorian and Vintage Bakelite boards stay empty: the site has no Victorian products, and the only Bakelite-collection listing is titled lucite.
 
@@ -794,4 +835,652 @@ julie vos, julie vos necklace, gold link necklace, chunky chain necklace, hammer
 
 ```text
 https://rozaya-boutique.com/product/julie-vos-soho-link-necklace-24k-gold-plate-hammered-studded-links-retired-18-inch?utm_source=pinterest&utm_medium=social&utm_campaign=necklaces&utm_content=pin-julie-vos-soho-link-necklace
+```
+
+## Pins already posted from the listing photo (23 to 32)
+
+These ten pins were created earlier on Pinterest directly from listing photos, under the `vintage-estate` campaign, and had no entry in this sheet. Descriptions are copied from the live pins on 2026-12-15. Their tags and titles are not recorded here because Pinterest's public data does not expose them. Pin 30's description deliberately does not name a maker: the initials stamped on the back are not legible enough to attribute the pair.
+
+### 23. Vintage 14K Yellow Gold Diamond-Cut Hoop Earrings, Made in Italy, 30 mm
+
+- **Image:** [`pins/vintage-14k-gold-diamond-cut-italy-hoop-earrings-photo.jpg`](vintage-14k-gold-diamond-cut-italy-hoop-earrings-photo.jpg), the plain listing photo as it appears on the live pin (downloaded from Pinterest on 2026-12-15, 1200 px on the long edge).
+- **Board:** Earrings | **Also save to:** not recorded
+- **Price on 2026-12-15:** $425 | **Pin ID:** `…887117`
+
+**Title:**
+
+```text
+Not recorded (Pinterest's public data does not expose pin titles)
+```
+
+**Description:**
+
+```text
+Vintage hoop earrings in 14K yellow gold, made in Italy. The large 30 mm hoops pair a sparkling diamond-cut crosshatch texture on one face with diagonal twist grooves on the other — two looks in one pair — and fasten with secure click-top snap posts. One of a kind at Rozaya Boutique.
+```
+
+**Alt text:**
+
+```text
+Pair of 14K yellow gold hoop earrings with a twisted texture, shown on deep red fabric
+```
+
+**Tags:**
+
+```text
+Not recorded (Pinterest's public data does not expose topic tags)
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/vintage-14k-yellow-gold-diamond-cut-hoop-earrings-made-in-italy-30mm-twist-texture-dci-3-2-grams?utm_source=pinterest&utm_medium=social&utm_campaign=vintage-estate&utm_content=pin-14k-diamond-cut-italy-hoop-earrings
+```
+
+### 24. Heavy Sterling Silver Byzantine King's Braid Cuff Bracelet, 60 g
+
+- **Image:** [`pins/heavy-sterling-silver-byzantine-kings-braid-cuff-bracelet-photo.jpg`](heavy-sterling-silver-byzantine-kings-braid-cuff-bracelet-photo.jpg), the plain listing photo as it appears on the live pin (downloaded from Pinterest on 2026-12-15, 1200 px on the long edge).
+- **Board:** Bracelets | **Also save to:** not recorded
+- **Price on 2026-12-15:** $425 | **Pin ID:** `…887096`
+
+**Title:**
+
+```text
+Not recorded (Pinterest's public data does not expose pin titles)
+```
+
+**Description:**
+
+```text
+Corazon Latino Io Chunky Sterling Silver Cuff Bracelet showcases a heavy, oxidized King's braid design, also known as a Byzantine or fool's dilemma weave. One of a kind at Rozaya Boutique.
+```
+
+**Alt text:**
+
+```text
+Heavy oxidized sterling silver cuff bracelet in a Byzantine King's braid weave on cream satin
+```
+
+**Tags:**
+
+```text
+Not recorded (Pinterest's public data does not expose topic tags)
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/heavy-sterling-silver-byzantine-kings-braid-cuff-bracelet-60g?utm_source=pinterest&utm_medium=social&utm_campaign=vintage-estate&utm_content=pin-corazon-latino-byzantine-cuff
+```
+
+### 25. Vintage 14K Gold Rhodochrosite, Pearl and Cloisonne Bead Necklace, Estate, 585 Stamped
+
+- **Image:** [`pins/vintage-14k-gold-rhodochrosite-pearl-cloisonne-bead-necklace-photo.jpg`](vintage-14k-gold-rhodochrosite-pearl-cloisonne-bead-necklace-photo.jpg), the plain listing photo as it appears on the live pin (downloaded from Pinterest on 2026-12-15, 1200 px on the long edge).
+- **Board:** Necklaces | **Also save to:** not recorded
+- **Price on 2026-12-15:** $504 | **Pin ID:** `…887076`
+
+**Title:**
+
+```text
+Not recorded (Pinterest's public data does not expose pin titles)
+```
+
+**Description:**
+
+```text
+Vintage estate necklace features a sophisticated blend of natural rhodochrosite beads, lustrous pearls, and intricate cloisonné enamel accents. The piece is crafted with 14k yellow gold components, including decorative ribbed spacers and a secure clasp stamped 585. One of a kind at Rozaya Boutique.
+```
+
+**Alt text:**
+
+```text
+Vintage beaded necklace of rhodochrosite beads, pearls and cloisonne enamel accents with 14K gold spacers, shown on a display bust
+```
+
+**Tags:**
+
+```text
+Not recorded (Pinterest's public data does not expose topic tags)
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/vintage-14k-gold-rhodochrosite-pearl-cloisonne-bead-necklace-estate-585-stamped?utm_source=pinterest&utm_medium=social&utm_campaign=vintage-estate&utm_content=pin-14k-rhodochrosite-pearl-cloisonne-necklace
+```
+
+### 26. Vintage Amethyst 14K Gold Heart Pendant Necklace, Faceted Bead, Designer Signed SF
+
+- **Image:** [`pins/vintage-amethyst-14k-gold-heart-pendant-necklace-photo.jpg`](vintage-amethyst-14k-gold-heart-pendant-necklace-photo.jpg), the plain listing photo as it appears on the live pin (downloaded from Pinterest on 2026-12-15, 1200 px on the long edge).
+- **Board:** Necklaces | **Also save to:** not recorded
+- **Price on 2026-12-15:** $525 | **Pin ID:** `…887031`
+
+**Title:**
+
+```text
+Not recorded (Pinterest's public data does not expose pin titles)
+```
+
+**Description:**
+
+```text
+Vintage designer signed necklace featuring a stunning heart-shaped amethyst pendant suspended from a strand of faceted amethyst beads. The pendant bail and lobster claw clasp are crafted from 14k yellow gold, adding a luxurious touch to this romantic piece. One of a kind at Rozaya Boutique.
+```
+
+**Alt text:**
+
+```text
+Strand of faceted purple amethyst beads with a heart-shaped amethyst pendant and 14K gold clasp on cream satin
+```
+
+**Tags:**
+
+```text
+Not recorded (Pinterest's public data does not expose topic tags)
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/vintage-amethyst-14k-gold-heart-pendant-necklace-faceted-bead-designer-signed-sf?utm_source=pinterest&utm_medium=social&utm_campaign=vintage-estate&utm_content=pin-14k-amethyst-heart-bead-necklace
+```
+
+### 27. Samuel Benham Handcrafted Silver and 18K Gold Gemstone Necklace, 90 g
+
+- **Image:** [`pins/samuel-benham-silver-18k-gold-gemstone-necklace-photo.jpg`](samuel-benham-silver-18k-gold-gemstone-necklace-photo.jpg), the plain listing photo as it appears on the live pin (downloaded from Pinterest on 2026-12-15, 1200 px on the long edge).
+- **Board:** Necklaces | **Also save to:** not recorded
+- **Price on 2026-12-15:** $545 | **Pin ID:** `…886975`
+
+**Title:**
+
+```text
+Not recorded (Pinterest's public data does not expose pin titles)
+```
+
+**Description:**
+
+```text
+A violet amethyst sits between two blue topaz stones in this handcrafted Samuel Benham BJC necklace. The curved centerpiece sets 18K yellow gold details against scrolling 925 sterling silver, and the woven-looking chain carries the texture all the way around. One of a kind at Rozaya Boutique.
+```
+
+**Alt text:**
+
+```text
+Samuel Benham necklace in 925 sterling silver and 18K gold with an amethyst between two blue topaz stones and a woven-look chain
+```
+
+**Tags:**
+
+```text
+Not recorded (Pinterest's public data does not expose topic tags)
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/high-end-authentic-handcrafted-samuel-benham-silver-18k-gold-gemstones-necklace-90-gramm?utm_source=pinterest&utm_medium=social&utm_campaign=vintage-estate&utm_content=pin-samuel-benham-amethyst-topaz-necklace
+```
+
+### 28. Vintage 1980s 14K Yellow Gold Multi-Gemstone Swirl Ring, Size 8.75
+
+- **Image:** [`pins/vintage-1980s-14k-gold-multi-gemstone-swirl-ring-photo.jpg`](vintage-1980s-14k-gold-multi-gemstone-swirl-ring-photo.jpg), the plain listing photo as it appears on the live pin (downloaded from Pinterest on 2026-12-15, 1200 px on the long edge).
+- **Board:** Rings | **Also save to:** not recorded
+- **Price on 2026-12-15:** $555 | **Pin ID:** `…886944`
+
+**Title:**
+
+```text
+Not recorded (Pinterest's public data does not expose pin titles)
+```
+
+**Description:**
+
+```text
+A one-of-a-kind vintage ring from the 1980s in 14K yellow gold. One of a kind at Rozaya Boutique.
+```
+
+**Alt text:**
+
+```text
+Vintage 1980s 14K yellow gold swirl ring set with multi-colored gemstones on deep red fabric
+```
+
+**Tags:**
+
+```text
+Not recorded (Pinterest's public data does not expose topic tags)
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/vintage-1980s-14k-yellow-gold-multi-gemstone-swirl-ring-sapphires-emerald-diamonds-size-8-75-4-grams?utm_source=pinterest&utm_medium=social&utm_campaign=vintage-estate&utm_content=pin-1980s-14k-multi-gemstone-swirl-ring
+```
+
+### 29. Vintage Graduated Black Onyx Bead Necklace, Solid 14K Gold Spacers, 25 Inch
+
+- **Image:** [`pins/vintage-graduated-black-onyx-bead-necklace-14k-gold-spacers-photo.jpg`](vintage-graduated-black-onyx-bead-necklace-14k-gold-spacers-photo.jpg), the plain listing photo as it appears on the live pin (downloaded from Pinterest on 2026-12-15, 1200 px on the long edge).
+- **Board:** Semi-Precious Gemstone Jewelry | **Also save to:** not recorded
+- **Price on 2026-12-15:** $650 | **Pin ID:** `…886923`
+
+**Title:**
+
+```text
+Not recorded (Pinterest's public data does not expose pin titles)
+```
+
+**Description:**
+
+```text
+This 25-inch vintage necklace features graduated black onyx beads, solid 14K yellow gold spacers, and a solid 14K yellow gold filigree fish-hook clasp stamped "14 KT." Polished round onyx beads graduate from small at the back to a bold center bead. One of a kind at Rozaya Boutique.
+```
+
+**Alt text:**
+
+```text
+25-inch necklace of graduated polished black onyx beads with 14K gold spacers and a filigree clasp on cream satin
+```
+
+**Tags:**
+
+```text
+Not recorded (Pinterest's public data does not expose topic tags)
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/vintage-graduated-black-onyx-bead-necklace-solid-14k-gold-spacers-filigree-clasp-25-inch?utm_source=pinterest&utm_medium=social&utm_campaign=vintage-estate&utm_content=pin-14k-black-onyx-graduated-necklace
+```
+
+### 30. Vintage 14K Gold Filigree Post Earrings, Wavy Square Diamond-Cut Floral, 25 mm
+
+- **Image:** [`pins/vintage-14k-gold-filigree-post-earrings-photo.jpg`](vintage-14k-gold-filigree-post-earrings-photo.jpg), the plain listing photo as it appears on the live pin (downloaded from Pinterest on 2026-12-15, 1200 px on the long edge).
+- **Board:** Earrings | **Also save to:** not recorded
+- **Price on 2026-12-15:** $655 | **Pin ID:** `…886899`
+
+**Title:**
+
+```text
+Not recorded (Pinterest's public data does not expose pin titles)
+```
+
+**Description:**
+
+```text
+A sculptural pair of vintage earrings in solid 14K yellow gold, stamped on the back with the designer's initials (the initials are not legible enough to attribute the pair to a named maker). One of a kind at Rozaya Boutique.
+```
+
+**Alt text:**
+
+```text
+Pair of sculptural square 14K yellow gold post earrings with a floral diamond-cut texture
+```
+
+**Tags:**
+
+```text
+Not recorded (Pinterest's public data does not expose topic tags)
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/vintage-michael-anthony-14k-gold-filigree-earrings-wavy-square-diamond-cut-floral-post-earrings-25-mm?utm_source=pinterest&utm_medium=social&utm_campaign=vintage-estate&utm_content=pin-14k-floral-filigree-post-earrings
+```
+
+### 31. Jacmel JCM 14K Yellow Gold Enamel Ladybug Bracelet, Multicolor, 7.25 Inches
+
+- **Image:** [`pins/jacmel-14k-enamel-ladybug-bracelet-photo.jpg`](jacmel-14k-enamel-ladybug-bracelet-photo.jpg), the plain listing photo (a JPEG saved from the listing), used for the recreated pin.
+- **Board:** Bracelets | **Also save to:** not recorded
+- **Price on 2026-12-15:** $755 | **Pin ID:** `…899050`
+
+**Title:**
+
+```text
+Not recorded (Pinterest's public data does not expose pin titles)
+```
+
+**Description:**
+
+```text
+A cheerful vintage ladybug bracelet by Jacmel Jewelry, stamped 14K JCM. One of a kind at Rozaya Boutique.
+```
+
+**Alt text:**
+
+```text
+Jacmel 14K yellow gold bracelet with multicolor enamel ladybugs on cream satin
+```
+
+**Tags:**
+
+```text
+Not recorded (Pinterest's public data does not expose topic tags)
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/jacmel-jcm-14k-yellow-gold-enamel-ladybug-bracelet-multicolor-7-25-inches-3-6-grams?utm_source=pinterest&utm_medium=social&utm_campaign=vintage-estate&utm_content=pin-jacmel-14k-enamel-ladybug-bracelet
+```
+
+### 32. HJ Italy 18K Two-Tone Gold 4 mm Sparkle Chain Necklace, 750, 9.13 g
+
+- **Image:** [`pins/hj-italy-18k-two-tone-sparkle-necklace-photo.jpg`](hj-italy-18k-two-tone-sparkle-necklace-photo.jpg), the plain listing photo (a JPEG saved from the listing), used for the recreated pin.
+- **Board:** Necklaces | **Also save to:** not recorded
+- **Price on 2026-12-15:** $2,225 | **Pin ID:** `…899139`
+
+**Title:**
+
+```text
+Not recorded (Pinterest's public data does not expose pin titles)
+```
+
+**Description:**
+
+```text
+Italian-crafted 18 karat gold necklace featuring a stunning two-tone design with intricate mini beads that create a highly sparkling effect. The unique woven texture combines yellow and white gold tones, resulting in a sophisticated look that catches the light from every angle. One of a kind at Rozaya Boutique.
+```
+
+**Alt text:**
+
+```text
+Italian 18K two-tone yellow and white gold necklace with a woven mini-bead sparkle texture on deep red fabric
+```
+
+**Tags:**
+
+```text
+Not recorded (Pinterest's public data does not expose topic tags)
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/hj-italy-18k-two-tone-gold-4mm-sparkle-chain-necklace-750-9-13g?utm_source=pinterest&utm_medium=social&utm_campaign=vintage-estate&utm_content=pin-hj-italy-18k-two-tone-sparkle-necklace
+```
+
+## New pins for listings over $300 (33 to 40)
+
+Eight in-stock listings priced over $300 had no pin on 2026-12-15. Their images carry no price, so they stay accurate if prices change. Every fact is from the listing; all are used condition. Re-check stock before posting. The alt text is a draft; no photo was checked against it, so verify it before use.
+
+### 33. Authentic Vintage Effy Sterling Silver 18K Gold Diamond Half-Hoop Earrings
+
+- **Image:** [`pins/effy-sterling-18k-gold-diamond-half-hoop-earrings.png`](effy-sterling-18k-gold-diamond-half-hoop-earrings.png) (no price; footer reads "One only")
+- **Board:** Earrings | **Price on 2026-12-15:** $399
+
+**Title:**
+
+```text
+Authentic Vintage Effy Sterling Silver 18K Gold Diamond Half-Hoop Earrings
+```
+
+**Description:**
+
+```text
+Authentic vintage Effy half-hoop earrings in sterling silver with 18k gold accents, scroll engraving and a pave diamond channel bordered by gold rope edges. Post backs with omega clips. 11.53 g, in excellent condition. Pre-owned and one of a kind. More designer earrings at Rozaya Boutique, an independent San Diego vintage and fine jewelry shop.
+```
+
+**Alt text:**
+
+```text
+Pair of curved half-hoop earrings in silver and gold with scroll engraving and a row of small clear stones, on cream satin
+```
+
+**Tags:**
+
+```text
+effy jewelry, effy earrings, diamond earrings, half hoop earrings, sterling silver earrings, 18k gold earrings, designer earrings, vintage earrings
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/authentic-effy-sterling-silver-18k-gold-diamonds-earrings?utm_source=pinterest&utm_medium=social&utm_campaign=earrings&utm_content=pin-effy-sterling-18k-gold-diamond-half-hoop-earrings
+```
+
+### 34. Vintage Akoya Keshi Pearl Five-Strand Necklace, 14/20 Gold-Filled Clasp, 8 Inch Drop
+
+- **Image:** [`pins/akoya-keshi-pearl-five-strand-necklace.png`](akoya-keshi-pearl-five-strand-necklace.png) (no price; footer reads "One only")
+- **Board:** Necklaces | **Price on 2026-12-15:** $398
+
+**Title:**
+
+```text
+Vintage Akoya Keshi Pearl Five-Strand Necklace, 14/20 Gold-Filled Clasp, 8 Inch Drop
+```
+
+**Description:**
+
+```text
+Vintage multi-strand necklace of five rows of genuine Akoya Keshi pearls, known for organic shapes and high luster. Creamy white pearls in a textured, layered drape, secured with a 14/20 gold-filled filigree fishhook clasp and matching gold-filled connectors. 8 inch drop. Pre-owned and one of a kind. More pearl jewelry at Rozaya Boutique, San Diego.
+```
+
+**Alt text:**
+
+```text
+Five strands of small creamy white pearls draped over a burgundy velvet display bust
+```
+
+**Tags:**
+
+```text
+pearl necklace, akoya pearl necklace, keshi pearls, multi strand necklace, vintage pearl necklace, bridal jewelry, gold filled jewelry, vintage necklace
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/vintage-akoya-keshi-pearl-5-strand-necklace-14-20-gold-filled-clasp-8in-drop?utm_source=pinterest&utm_medium=social&utm_campaign=necklaces&utm_content=pin-akoya-keshi-pearl-five-strand-necklace
+```
+
+### 35. Vintage World Travelers Silver Charm Bracelet, 55 g, London, Las Vegas and Munich Charms
+
+- **Image:** [`pins/world-travelers-silver-charm-bracelet.png`](world-travelers-silver-charm-bracelet.png) (no price; footer reads "One only")
+- **Board:** Bracelets | **Price on 2026-12-15:** $385
+
+**Title:**
+
+```text
+Vintage World Travelers Silver Charm Bracelet, 55 g, London, Las Vegas and Munich Charms
+```
+
+**Description:**
+
+```text
+Vintage charm bracelet on a heavy-gauge double link chain, 55 g, carrying 22 silver charms of global destinations, including a London double-decker bus, a Munich beer stein, a Las Vegas dice coin, a Venezuela map and a San Diego palm tree. Every charm has a stamp, and many have colorful enamel or articulated details. Pre-owned and one of a kind. More vintage bracelets at Rozaya Boutique, San Diego.
+```
+
+**Alt text:**
+
+```text
+Silver charm bracelet with many travel charms, including a London double-decker bus, a beer stein and a palm tree, on cream satin
+```
+
+**Tags:**
+
+```text
+charm bracelet, vintage charm bracelet, silver charm bracelet, travel jewelry, travel gifts, enamel charms, collector jewelry, vintage bracelet
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/vintage-world-travelers-charm-bracelet-silver-55g-london-vegas-munich-more?utm_source=pinterest&utm_medium=social&utm_campaign=bracelets&utm_content=pin-world-travelers-silver-charm-bracelet
+```
+
+### 36. Italian Lapis Lazuli 14K Gold Necklace, 16 Inch Chain
+
+- **Image:** [`pins/italian-lapis-lazuli-14k-gold-necklace.png`](italian-lapis-lazuli-14k-gold-necklace.png) (no price; footer reads "One only")
+- **Board:** Necklaces | **Also save to:** Semi-Precious Gemstone Jewelry | **Price on 2026-12-15:** $375
+
+**Title:**
+
+```text
+Italian Lapis Lazuli 14K Gold Necklace, 16 Inch Chain
+```
+
+**Description:**
+
+```text
+Six round lapis lazuli beads make a rich blue arc, broken up by small gold-colored spacers, on a fine Italian-marked 14K yellow gold chain, 16 inches long. The beaded section spans about 8 cm. Wear it against ivory or a white shirt when you want the blue to be noticed first. Pre-owned and one of a kind. More gemstone jewelry at Rozaya Boutique, San Diego.
+```
+
+**Alt text:**
+
+```text
+Fine gold chain necklace with six round deep blue lapis beads separated by small gold beads, on a cream display bust
+```
+
+**Tags:**
+
+```text
+lapis lazuli necklace, lapis jewelry, 14k gold necklace, blue gemstone jewelry, gold chain necklace, italian gold jewelry, gemstone necklace, vintage necklace
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/italian-lapis-lazuli-14k-gold-necklace-16?utm_source=pinterest&utm_medium=social&utm_campaign=semi-precious-gemstones&utm_content=pin-italian-lapis-lazuli-14k-gold-necklace
+```
+
+### 37. Sterling Silver and 18K Gold Heart Amethyst and Pink Sapphire Dangle Earrings, Signed
+
+- **Image:** [`pins/amethyst-pink-sapphire-heart-dangle-earrings.png`](amethyst-pink-sapphire-heart-dangle-earrings.png) (no price; footer reads "One only")
+- **Board:** Earrings | **Also save to:** Semi-Precious Gemstone Jewelry | **Price on 2026-12-15:** $375
+
+**Title:**
+
+```text
+Sterling Silver and 18K Gold Heart Amethyst and Pink Sapphire Dangle Earrings, Signed
+```
+
+**Description:**
+
+```text
+Designer-signed heart drop earrings in sterling silver and 18K yellow gold. A mixed-metal rope texture border surrounds heart-cut amethyst and pink sapphire: a smaller pink heart at the post and a larger purple heart drop, with filigree cut-outs on the reverse. 1 inch drop, 9.52 g total. Pre-owned and one of a kind. More gemstone jewelry at Rozaya Boutique, San Diego.
+```
+
+**Alt text:**
+
+```text
+Pair of dangle earrings with a small pink heart stone above a larger purple heart stone, in silver and gold rope-texture frames, on cream satin
+```
+
+**Tags:**
+
+```text
+heart earrings, amethyst earrings, pink sapphire earrings, dangle earrings, sterling silver earrings, 18k gold earrings, gemstone earrings, signed jewelry
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/sterling-silver-18k-gold-heart-amethyst-and-pink-sapphire-dangle-earrings-signed?utm_source=pinterest&utm_medium=social&utm_campaign=semi-precious-gemstones&utm_content=pin-amethyst-pink-sapphire-heart-dangle-earrings
+```
+
+### 38. Lagos Sterling Silver Green Malachite Caviar Beaded Drop Earrings, 925
+
+- **Image:** [`pins/lagos-malachite-caviar-drop-earrings.png`](lagos-malachite-caviar-drop-earrings.png) (no price; footer reads "One only")
+- **Board:** Earrings | **Also save to:** Semi-Precious Gemstone Jewelry | **Price on 2026-12-15:** $355
+
+**Title:**
+
+```text
+Lagos Sterling Silver Green Malachite Caviar Beaded Drop Earrings, 925
+```
+
+**Description:**
+
+```text
+Lagos sterling silver drop earrings with the distinctive Caviar beaded texture in a graduated hoop silhouette. A faceted green malachite stone is set in a triangular stud at the top, a vivid contrast to the polished 925 silver. Post backs. 1.5 inches long, 0.75 inch wide, 15.68 g for the pair. Pre-owned and one of a kind. More signed designer jewelry at Rozaya Boutique, San Diego.
+```
+
+**Alt text:**
+
+```text
+Pair of silver beaded oval drop earrings with a green malachite stone at the top, on cream satin
+```
+
+**Tags:**
+
+```text
+lagos earrings, lagos caviar, malachite earrings, sterling silver earrings, green gemstone jewelry, drop earrings, designer earrings, 925 silver
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/lagos-sterling-silver-green-malachite-caviar-beaded-drop-earrings-925?utm_source=pinterest&utm_medium=social&utm_campaign=semi-precious-gemstones&utm_content=pin-lagos-malachite-caviar-drop-earrings
+```
+
+### 39. Rare Handmade Sterling Silver Dogwood Cuff Bracelet, Signed Mountain Makers Asheville
+
+- **Image:** [`pins/mountain-makers-dogwood-cuff-bracelet.png`](mountain-makers-dogwood-cuff-bracelet.png) (no price; footer reads "One only")
+- **Board:** Bracelets | **Price on 2026-12-15:** $345
+
+**Title:**
+
+```text
+Rare Handmade Sterling Silver Dogwood Cuff Bracelet, Signed Mountain Makers Asheville
+```
+
+**Description:**
+
+```text
+Rare, wide handmade sterling silver cuff with a dogwood inlay design, signed Mountain Makers Asheville. 1 inch wide, 2.5 inches in diameter, open design, 30 g. Pre-owned and one of a kind. More handmade silver at Rozaya Boutique, San Diego.
+```
+
+**Alt text:**
+
+```text
+Wide polished silver cuff bracelet decorated with dogwood flower designs, on cream satin
+```
+
+**Tags:**
+
+```text
+dogwood cuff, silver cuff bracelet, sterling silver cuff, handmade jewelry, artisan jewelry, mountain makers, asheville jewelry, vintage bracelet
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/rare-artisan-handmade-dogwood-cuff-bracelet-30gr?utm_source=pinterest&utm_medium=social&utm_campaign=bracelets&utm_content=pin-mountain-makers-dogwood-cuff-bracelet
+```
+
+### 40. Genuine Aquamarine Gold-Plated Bezel Faceted Stone Statement Necklace, 36 Inch
+
+- **Image:** [`pins/aquamarine-bezel-statement-necklace.png`](aquamarine-bezel-statement-necklace.png) (no price; footer reads "One only")
+- **Board:** Necklaces | **Also save to:** Semi-Precious Gemstone Jewelry | **Price on 2026-12-15:** $325
+
+**Title:**
+
+```text
+Genuine Aquamarine Gold-Plated Bezel Faceted Stone Statement Necklace, 36 Inch
+```
+
+**Description:**
+
+```text
+Genuine aquamarine necklace of large, faceted oval stones in a gold-plated bezel, showing the pale blue of natural aquamarine, linked into a statement silhouette and finished with a pave-encrusted lobster clasp. 36 inches long. Pre-owned and one of a kind. More gemstone jewelry at Rozaya Boutique, San Diego.
+```
+
+**Alt text:**
+
+```text
+Long necklace of linked pale blue aquamarine stones in gold bezels with a sparkling lobster clasp, on burgundy velvet
+```
+
+**Tags:**
+
+```text
+aquamarine necklace, aquamarine jewelry, statement necklace, long necklace, blue gemstone jewelry, bezel set necklace, gold plated necklace, gemstone necklace
+```
+
+**Link:**
+
+```text
+https://rozaya-boutique.com/product/genuine-aquamarine-gold-plated-bezel-faceted-stone-statement-necklace-36-inch?utm_source=pinterest&utm_medium=social&utm_campaign=semi-precious-gemstones&utm_content=pin-aquamarine-bezel-statement-necklace
 ```

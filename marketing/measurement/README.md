@@ -78,6 +78,41 @@ per week is enough).
 Ignore overlaps: platform "link clicks" and GA4 sessions will not match
 (in-app browsers, consent declines, bot filtering).
 
+## Local GA4 report
+
+From PowerShell at the repository root, report the top 100 source, medium, and
+campaign combinations by engaged sessions. The default window is the last seven
+complete days in the property's time zone. This is a processed acquisition
+report, not Realtime; recent data can still change.
+
+**One-time setup:**
+
+1. In GA4 Admin → Property details, copy the numeric **Property ID**, not the
+   `G-…` measurement ID. Use a Google account with Viewer access to the property.
+2. In your Google Cloud project, enable the **Google Analytics Data API**
+   (`analyticsdata.googleapis.com`). Your account needs Service Usage Consumer
+   on the project used for quota. Install the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install).
+3. Configure the project's OAuth consent screen for the Analytics read-only
+   scope (add yourself as a test user if applicable). Create an OAuth client of
+   type **Desktop app** and download its JSON **outside this repository**.
+4. Sign in locally with that client. This sets the active application-default
+   credentials for your local user, replacing any previous ADC login:
+
+   ```powershell
+   gcloud auth application-default login --client-id-file="C:\private\desktop-client.json" --scopes="https://www.googleapis.com/auth/analytics.readonly" --disable-quota-project
+   ```
+
+**Run the report** (replace both example IDs; use `-Days 28` for four weeks):
+
+```powershell
+.\scripts\ga4-report.ps1 -PropertyId 123456789 -QuotaProject 'your-cloud-project-id' | Format-Table -AutoSize
+```
+
+The script sends aggregate report requests only. No credentials or reports go
+into the storefront, Vercel, or the repo. For a `403`, check the Analytics scope,
+property access, enabled API, and quota project permissions. To remove the local
+login, run `gcloud auth application-default revoke`.
+
 ## What To Do With The Numbers
 
 - Note the **top 3 posts by sessions** and **top 3 by engaged sessions**.

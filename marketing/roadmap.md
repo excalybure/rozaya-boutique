@@ -12,7 +12,8 @@ Most of this is already done; confirm it before sending traffic.
       weekly eligible/not approved count
       ([search/](search/README.md)).
 - [ ] Confirm GA4 receives sessions with UTM parameters (open a UTM link in a
-      private window, accept analytics, and check **Realtime**).
+      private window, accept analytics, and check **Realtime**). For subsequent
+      weekly attribution, use the [local GA4 report](measurement/README.md#local-ga4-report).
 - [ ] Confirm a GA4 internal-traffic filter so owner visits do not hide real
       traffic ([docs/growth-and-conversion.md](../docs/growth-and-conversion.md#2-measurement-stack--known-blind-spots)).
 - [ ] Pick the **launch set**: 20 to 30 in-stock pieces with good cover photos
