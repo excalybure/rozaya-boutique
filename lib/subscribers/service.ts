@@ -429,7 +429,9 @@ function jsonResponse(
   });
 }
 
-function extractClientIp(request: Request): string | null {
+export function extractClientIp(
+  request: Pick<Request, "headers">,
+): string | null {
   const vercelIp = request.headers.get("x-vercel-forwarded-for")?.trim() ?? "";
   if (vercelIp && isIP(vercelIp) !== 0) {
     return vercelIp;
@@ -523,7 +525,7 @@ function isSameOriginRequest(request: Request): boolean {
   return allowedOrigins.has(origin);
 }
 
-function checkRateLimit(ip: string, nowMs: number): boolean {
+export function checkRateLimit(ip: string, nowMs: number): boolean {
   const cutoff = nowMs - RATE_LIMIT_WINDOW_MS;
   const existing = rateLimitBuckets.get(ip) ?? [];
   const recent = existing.filter((ts) => ts > cutoff);
@@ -545,7 +547,7 @@ function checkRateLimit(ip: string, nowMs: number): boolean {
   return true;
 }
 
-async function verifyTurnstile({
+export async function verifyTurnstile({
   secretKey,
   token,
   clientIp,

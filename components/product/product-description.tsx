@@ -6,6 +6,7 @@ import { SoldProductSignup } from "components/subscribers/sold-product-signup";
 import { getProductCondition } from "lib/merchant/feed";
 import { Product } from "lib/shopify/types";
 import { getSubscriberUiConfig } from "lib/subscribers/config";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { SoldBadge } from "./sold-badge";
 import { VariantSelector } from "./variant-selector";
@@ -63,6 +64,15 @@ export function ProductDescription({
       <div className="space-y-3">
         {product.availableForSale ? <ReturnPolicyNotice /> : null}
         <AddToCart product={product} />
+        <Link
+          href={{
+            pathname: "/policies/contact-information",
+            query: { piece: product.handle },
+          }}
+          className="block py-2 text-center text-sm text-burgundy underline decoration-gold underline-offset-4"
+        >
+          Ask about this piece
+        </Link>
         {!product.availableForSale && subscriberUi?.enabled ? (
           <SoldProductSignup turnstileSiteKey={subscriberUi.turnstileSiteKey} />
         ) : null}

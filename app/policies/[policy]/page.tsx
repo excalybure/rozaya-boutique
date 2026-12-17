@@ -10,8 +10,13 @@ import { getPolicies } from "lib/shopify/policies";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Contact } from "./contact";
 
-type PageProps = { params: Promise<{ policy: string }> };
+type PageProps = {
+  params: Promise<{ policy: string }>;
+  searchParams: Promise<{ piece?: string | string[] }>;
+};
 
 export async function generateMetadata({
   params,
@@ -31,7 +36,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function PolicyPage({ params }: PageProps) {
+export default async function PolicyPage({ params, searchParams }: PageProps) {
   const { policy } = await params;
   if (!isPolicyHandle(policy)) {
     notFound();
@@ -40,6 +45,21 @@ export default async function PolicyPage({ params }: PageProps) {
   const savedPolicy = policies?.[policyPages[policy].field];
   const available =
     savedPolicy?.body.trim() && !isReviewDraft(savedPolicy.body);
+
+  const details =
+    savedPolicy && available
+      ? localizePrivacyLinks(
+          savedPolicy.body,
+          process.env.SHOPIFY_STORE_DOMAIN ?? "",
+        )
+      : null;
+  if (policy === "contact-information") {
+    return (
+      <Suspense fallback={<p className="p-10">Loading contact form…</p>}>
+        <Contact searchParams={searchParams} details={details} />
+      </Suspense>
+    );
+  }
 
   return (
     <section className="mx-auto max-w-4xl px-6 py-16 sm:px-10">
@@ -56,26 +76,16 @@ export default async function PolicyPage({ params }: PageProps) {
           </Link>
         </p>
       )}
-      {savedPolicy && available ? (
-        <Prose
-          html={localizePrivacyLinks(
-            savedPolicy.body,
-            process.env.SHOPIFY_STORE_DOMAIN ?? "",
-          )}
-        />
+      {details ? (
+        <Prose html={details} />
       ) : (
         <p role="status" className="font-sans leading-7">
           This information is not available here yet. Please check back before
-          placing an order.
-          {policy !== "contact-information" && (
-            <>
-              {" "}
-              <Link href="/policies/contact-information" className="underline">
-                Contact Rozaya Boutique
-              </Link>{" "}
-              if you need assistance.
-            </>
-          )}
+          placing an order.{" "}
+          <Link href="/policies/contact-information" className="underline">
+            Contact Rozaya Boutique
+          </Link>{" "}
+          if you need assistance.
         </p>
       )}
     </section>

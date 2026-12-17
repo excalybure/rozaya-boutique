@@ -24,6 +24,23 @@ pnpm dev
 Leave that terminal running and open `http://localhost:3000` in your browser.
 Stop the server with `Ctrl+C`.
 
+### Contact and product inquiries
+
+Open `/policies/contact-information` or choose **Ask about this piece** below
+the cart button on a product. Development mode validates submissions but never
+sends email. Try a blank message, then a valid one and check the preview notice.
+Run `node --test tests/contact.test.mjs` for mocked delivery tests.
+
+For live email, verify a sending domain with Resend. Set `CONTACT_FROM_EMAIL`
+to an address on that domain, `RESEND_API_KEY` to a sending key, and
+`CONTACT_DELIVERY=live` in Vercel **Production only** before deployment.
+Without those settings production shows direct contact details instead.
+Messages go to support@rozaya-boutique.com with the visitor as Reply-To;
+product inquiries include the Shopify title and canonical storefront URL.
+The form does not subscribe visitors. It has a honeypot and a per-instance
+limit of five attempts per IP per ten minutes. Set both Turnstile keys below
+for additional bot protection. Review privacy disclosures before enabling delivery.
+
 If dependencies are already installed but `pnpm dev` fails with
 `ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`, start the same development script
 without pnpm's dependency checks:

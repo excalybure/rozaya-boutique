@@ -37,7 +37,7 @@ const TURNSTILE_SCRIPT_SRC =
 
 let turnstileLoaderPromise: Promise<TurnstileApi | null> | null = null;
 
-function loadTurnstileScript(): Promise<TurnstileApi | null> {
+export function loadTurnstileScript(): Promise<TurnstileApi | null> {
   if (typeof window === "undefined") {
     return Promise.resolve(null);
   }
