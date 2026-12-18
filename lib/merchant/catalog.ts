@@ -10,9 +10,21 @@ type CatalogPage = {
   pageInfo: { hasNextPage: boolean; endCursor: string | null };
 };
 
-const MERCHANT_PRODUCTS_QUERY = /* GraphQL */ `
+type CatalogSelection = {
+  pageSize?: number;
+  productFields?: string;
+  variantFields?: string;
+};
+
+// Supplemental selections are supplied only by the local audit, never the route.
+function merchantProductsQuery({
+  pageSize = 100,
+  productFields = "",
+  variantFields = "",
+}: CatalogSelection) {
+  return /* GraphQL */ `
   query MerchantProducts($after: String) @inContext(country: US, language: EN) {
-    products(first: 100, after: $after, sortKey: ID) {
+    products(first: ${pageSize}, after: $after, sortKey: ID) {
       pageInfo {
         hasNextPage
         endCursor
@@ -27,6 +39,13 @@ const MERCHANT_PRODUCTS_QUERY = /* GraphQL */ `
         featuredImage {
           url
         }
+        images(first: 11) {
+          nodes { url }
+          pageInfo { hasNextPage }
+        }
+        metal: metafield(namespace: "custom", key: "metal") { value }
+        primary_stone: metafield(namespace: "custom", key: "primary_stone") { value }
+        ${productFields}
         variants(first: 2) {
           pageInfo {
             hasNextPage
@@ -40,16 +59,19 @@ const MERCHANT_PRODUCTS_QUERY = /* GraphQL */ `
               amount
               currencyCode
             }
+            ${variantFields}
           }
         }
       }
     }
   }
 `;
+}
 
 export async function getMerchantProducts(
   config: MerchantShopifyConfig,
   fetcher: typeof fetch = fetch,
+  selection: CatalogSelection = {},
 ): Promise<MerchantProduct[]> {
   const shopDomain = config.shopDomain
     .replace(/^https:\/\//, "")
@@ -62,8 +84,10 @@ export async function getMerchantProducts(
     );
   }
   const endpoint = `https://${shopDomain}/api/2026-10/graphql.json`;
+  const query = merchantProductsQuery(selection);
   const products: MerchantProduct[] = [];
   const cursors = new Set<string>();
+  const productIds = new Set<string>();
   const signal = AbortSignal.timeout(45000);
   let after: string | null = null;
   while (true) {
@@ -74,7 +98,7 @@ export async function getMerchantProducts(
         "X-Shopify-Storefront-Access-Token": config.storefrontAccessToken,
       },
       body: JSON.stringify({
-        query: MERCHANT_PRODUCTS_QUERY,
+        query,
         variables: { after },
       }),
       cache: "no-store",
@@ -89,20 +113,48 @@ export async function getMerchantProducts(
     const body: { data?: { products?: CatalogPage }; errors?: unknown[] } =
       await response.json();
     const page = body.data?.products;
-    if (body.errors?.length || !page) {
+    if (
+      body.errors?.length ||
+      !Array.isArray(page?.nodes) ||
+      typeof page.pageInfo?.hasNextPage !== "boolean"
+    ) {
       throw new Error(
         "Merchant Center catalog returned an incomplete GraphQL response.",
       );
+    }
+    if ((page.pageInfo.hasNextPage || after !== null) && !page.nodes.length) {
+      throw new Error("Merchant Center catalog pagination did not advance.");
+    }
+    if (page.pageInfo.hasNextPage) {
+      const nextCursor = page.pageInfo.endCursor;
+      if (
+        typeof nextCursor !== "string" ||
+        !nextCursor ||
+        cursors.has(nextCursor)
+      ) {
+        throw new Error("Merchant Center catalog pagination did not advance.");
+      }
+      cursors.add(nextCursor);
+      after = nextCursor;
+    }
+    for (const product of page.nodes) {
+      if (
+        !product?.id ||
+        !Array.isArray(product.variants?.nodes) ||
+        typeof product.variants.pageInfo?.hasNextPage !== "boolean"
+      ) {
+        throw new Error(
+          "Merchant Center catalog returned an incomplete product.",
+        );
+      }
+      if (productIds.has(product.id)) {
+        throw new Error("Duplicate product ID in Merchant Center catalog.");
+      }
+      productIds.add(product.id);
     }
     products.push(...page.nodes);
     if (!page.pageInfo.hasNextPage) {
       return products;
     }
-    const nextCursor = page.pageInfo.endCursor;
-    if (!nextCursor || cursors.has(nextCursor) || !page.nodes.length) {
-      throw new Error("Merchant Center catalog pagination did not advance.");
-    }
-    cursors.add(nextCursor);
-    after = nextCursor;
   }
 }

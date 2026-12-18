@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { SaxesParser } from "saxes";
 import { HIDDEN_PRODUCT_TAG } from "../lib/constants.ts";
 import { getMerchantProducts } from "../lib/merchant/catalog.ts";
 import {
@@ -47,6 +48,231 @@ function page(nodes, hasNextPage = false, endCursor = null) {
   };
 }
 
+function itemFields(item) {
+  const { xml, itemCount, excluded } = buildMerchantFeed([item], options);
+  assert.equal(itemCount, 1);
+  assert.deepEqual(excluded, []);
+  const fields = new Map();
+  const parser = new SaxesParser({ xmlns: true });
+  let text;
+  let detail;
+  parser.on("opentag", ({ local }) => {
+    text = "";
+    if (local === "product_detail") detail = {};
+  });
+  parser.on("text", (value) => (text += value));
+  parser.on("closetag", ({ uri, local }) => {
+    if (detail) {
+      assert.equal(uri, "http://base.google.com/ns/1.0");
+      if (local === "product_detail") {
+        const details = fields.get(local) ?? [];
+        details.push(detail);
+        fields.set(local, details);
+        detail = undefined;
+      } else {
+        assert.ok(!Object.hasOwn(detail, local));
+        detail[local] = text;
+      }
+      return;
+    }
+    if (uri === "http://base.google.com/ns/1.0") {
+      if (local === "additional_image_link") {
+        const urls = fields.get(local) ?? [];
+        urls.push(text);
+        fields.set(local, urls);
+        return;
+      }
+      assert.ok(!fields.has(local), `Repeated ${local}`);
+      fields.set(local, text);
+    }
+  });
+  parser.write(xml).close();
+  return fields;
+}
+
+test("verified metal preserves plating and fill without duplicating material in details", () => {
+  for (const [metal, tag] of [
+    ["  Sterling   Silver ", "sterling-silver"],
+    ["Gold Plated", "gold-plated"],
+    ["Gold Filled", "gold-filled"],
+    ["14K Yellow Gold", "14k-yellow-gold"],
+  ]) {
+    const fields = itemFields({
+      ...product(),
+      tags: [`metal:${tag}`],
+      metal: { value: metal },
+      primary_stone: { value: "Pearl" },
+    });
+    assert.equal(fields.get("material"), metal.trim().replace(/\s+/g, " "));
+    assert.deepEqual(fields.get("product_detail"), [
+      {
+        section_name: "Jewelry",
+        attribute_name: "Primary stone",
+        attribute_value: "Pearl",
+      },
+    ]);
+  }
+});
+
+test("tone and component specifications remain qualified in separate XML details", () => {
+  for (const [metal, attribute_name] of [
+    ["Gold Tone", "Metal finish"],
+    ["24K Gold Plated Brass", "Metal construction"],
+    ["14K Gold (ear wires)", "Metal construction"],
+  ]) {
+    const fields = itemFields({
+      ...product(),
+      metal: { value: metal },
+      primary_stone: { value: 'Faux Pearl & Dyed Glass: "Blue" <mix>' },
+    });
+    assert.ok(!fields.has("material"));
+    assert.deepEqual(fields.get("product_detail"), [
+      { section_name: "Jewelry", attribute_name, attribute_value: metal },
+      {
+        section_name: "Jewelry",
+        attribute_name: "Primary stone",
+        attribute_value: 'Faux Pearl & Dyed Glass: "Blue" <mix>',
+      },
+    ]);
+  }
+});
+
+test("finish and texture conflicts withhold only the disputed facts", () => {
+  const item = { ...product(), tags: ["jewelry"], productType: "Ring" };
+  for (const title of [
+    "14K Gold-Plated Ring",
+    "Gold–filled ring",
+    "Gold tone band",
+  ]) {
+    const fields = itemFields({ ...item, title, metal: { value: "14K Gold" } });
+    assert.ok(fields.has("id"));
+    assert.ok(!fields.has("material"));
+  }
+  const fields = itemFields({
+    ...item,
+    metal: { value: "Gold" },
+    description: "Gold plated brass",
+    primary_stone: { value: "Black Diamonds" },
+  });
+  assert.ok(!fields.has("material"));
+  assert.equal(
+    fields.get("product_detail")[0].attribute_value,
+    "Black Diamonds",
+  );
+  for (const value of ["Diamond", "Diamonds", "Black Diamonds"]) {
+    for (const title of ["Diamond-cut band", "Diamond–etched ring"]) {
+      const result = itemFields({
+        ...item,
+        title,
+        metal: { value: "14K Gold" },
+        primary_stone: { value },
+      });
+      assert.ok(!result.has("product_detail"));
+      assert.ok(result.has("material"));
+    }
+  }
+});
+
+test("conflicting, tag-only, inapplicable and unverified jewelry evidence does not fill attributes", () => {
+  const item = product();
+  for (const extra of [
+    {
+      tags: [
+        "metal:14k-gold",
+        "stone:diamond",
+        "color:blue",
+        "gender:female",
+        "age_group:adult",
+      ],
+    },
+    {
+      metal: { value: "Gold Filled" },
+      primary_stone: { value: "Sapphire" },
+      tags: ["metal:gold-plated", "stone:ruby"],
+    },
+    {
+      metal: { value: "Sterling Silver" },
+      tags: ["metal:sterling-silver", "metal:gold-plated"],
+    },
+    {
+      primary_stone: { value: "Diamond" },
+      title: "Diamond-cut band",
+      tags: ["stone:diamond"],
+    },
+    { primary_stone: { value: "Diamond" }, description: "Diamond–etched ring" },
+    {
+      primary_stone: { value: "Pearl" },
+      tags: ["stone:pearl", "stone:no-stone"],
+    },
+    { primary_stone: { value: "Faux Pearl" }, tags: ["stone:pearl"] },
+    { productType: "Vase", metal: { value: "Brass" } },
+    {
+      metal: { value: "unknown" },
+      primary_stone: { value: "No stone" },
+      tags: ["stone:no-stone"],
+    },
+  ]) {
+    const fields = itemFields({
+      ...item,
+      ...extra,
+      maker: { value: "Unverified Maker" },
+      vendor: "Reseller",
+      variants: {
+        ...item.variants,
+        nodes: [
+          {
+            ...item.variants.nodes[0],
+            selectedOptions: [{ name: "Title", value: "Default Title" }],
+            barcode: "fixture-code",
+          },
+        ],
+      },
+    });
+    for (const name of [
+      "material",
+      "product_detail",
+      "color",
+      "gender",
+      "age_group",
+      "brand",
+      "size",
+      "gtin",
+      "mpn",
+      "identifier_exists",
+      "pattern",
+      "product_highlight",
+    ]) {
+      assert.ok(!fields.has(name), name);
+    }
+  }
+  const fields = itemFields({
+    ...item,
+    primary_stone: { value: "Diamond" },
+    tags: ["stone:diamond", "stone:ruby"],
+  });
+  assert.equal(fields.get("product_detail")[0].attribute_value, "Diamond");
+});
+
+test("product detail counts code points, cleans XML text and omits over-limit qualifiers intact", () => {
+  const item = product();
+  const value = "A".repeat(127) + "💎";
+  const fields = itemFields({
+    ...item,
+    primary_stone: { value: `${value}\u0000\uD800` },
+  });
+  assert.equal(fields.get("product_detail")[0].attribute_value, value);
+  assert.ok(
+    !itemFields({ ...item, primary_stone: { value: value + "X" } }).has(
+      "product_detail",
+    ),
+  );
+  assert.ok(
+    !itemFields({ ...item, metal: { value: "Gold " + "X".repeat(200) } }).has(
+      "material",
+    ),
+  );
+});
+
 test("feed uses real variant identity, canonical landing pages, USD price and explicit pre-owned condition", () => {
   const item = product();
   const result = buildMerchantFeed([item], options);
@@ -63,7 +289,7 @@ test("feed uses real variant identity, canonical landing pages, USD price and ex
   assert.match(result.xml, /<g:shipping_weight>3.500 oz<\/g:shipping_weight>/);
   assert.equal(result.zeroWeightItemCount, 0);
   assert.match(result.xml, /<g:availability>in_stock<\/g:availability>/);
-  assert.match(result.xml, /<g:product_type>Ring<\/g:product_type>/);
+  assert.match(result.xml, /<g:product_type>Rings<\/g:product_type>/);
   item.title = "An updated product title";
   assert.match(
     buildMerchantFeed([item], options).xml,
@@ -73,6 +299,150 @@ test("feed uses real variant identity, canonical landing pages, USD price and ex
   assert.doesNotMatch(
     result.xml,
     /<g:(brand|mpn|gtin|identifier_exists|shipping|tax)>/,
+  );
+});
+
+test("known singular and plural jewelry types use one merchant label and the exact Google taxonomy category", () => {
+  for (const [singular, plural, category] of [
+    ["Bracelet", "Bracelets", "191"],
+    ["Brooch", "Brooches", "197"],
+    ["Earring", "Earrings", "194"],
+    ["Necklace", "Necklaces", "196"],
+    ["Pendant", "Pendants", "192"],
+    ["Ring", "Rings", "200"],
+  ]) {
+    for (const productType of [
+      singular,
+      plural,
+      `\t${singular.toUpperCase()} `,
+    ]) {
+      const fields = itemFields({
+        ...product(),
+        productType,
+        tags: ["necklace", "chain", "pendant"],
+      });
+      assert.equal(fields.get("product_type"), plural);
+      assert.equal(fields.get("google_product_category"), category);
+    }
+  }
+});
+
+test("ambiguous, unknown and absent types never take a category from tags, titles or a partial match", () => {
+  for (const [productType, expected] of [
+    ["Chain", "Chains"],
+    ["Chains", "Chains"],
+    ["Pendant Necklace", "Pendant Necklace"],
+    ["  Ring\u00a0 &\t <charm> ", "Ring & <charm>"],
+    ["constructor", "constructor"],
+    ["\n\t", undefined],
+  ]) {
+    const fields = itemFields({
+      ...product(),
+      productType,
+      title: "Necklace with a pendant",
+      tags: ["necklace", "chain", "pendant"],
+    });
+    assert.equal(fields.get("product_type"), expected);
+    assert.ok(!fields.has("google_product_category"));
+  }
+});
+
+test("only fused Measurements headings in the feed description get a separator", () => {
+  const item = product();
+  item.title = "Ring.Measurements: edition";
+  item.description =
+    "\tCafé & <silver>.Measurements:\u00a01½″\nfinitionMeasurements:\t2 cm!Measurements: 3 👋\n Measurements: 4. NoMeasurementsLabel.";
+  const fields = itemFields(item);
+  assert.equal(fields.get("title"), item.title);
+  assert.equal(
+    fields.get("description"),
+    "Café & <silver>. Measurements: 1½″ finition Measurements: 2 cm! Measurements: 3 👋 Measurements: 4. NoMeasurementsLabel.",
+  );
+});
+
+test("heading repair happens before the description limit, and unknown types keep their own limit", () => {
+  const suffix = ". Measurements: 👋";
+  const prefix = "é".repeat(5000 - Array.from(suffix).length);
+  const fields = itemFields({
+    ...product(),
+    description: `${prefix}.Measurements: 👋x`,
+    productType: "&".repeat(749) + "👋x",
+  });
+  assert.equal(fields.get("description"), prefix + suffix);
+  assert.equal(fields.get("product_type"), "&".repeat(749) + "👋");
+  assert.ok(!fields.has("google_product_category"));
+});
+
+function gallery(urls, hasNextPage = false) {
+  return { nodes: urls.map((url) => ({ url })), pageInfo: { hasNextPage } };
+}
+
+test("absent or unusable galleries leave the primary image and feed eligibility unchanged", () => {
+  const item = product();
+  const baseline = buildMerchantFeed([item], options);
+  for (const images of [
+    undefined,
+    null,
+    gallery([]),
+    gallery([item.featuredImage.url, "ftp://example.com/image.jpg"]),
+  ]) {
+    assert.deepEqual(
+      buildMerchantFeed([{ ...item, images }], options),
+      baseline,
+    );
+  }
+  const noPrimary = {
+    ...item,
+    featuredImage: null,
+    images: gallery([item.featuredImage.url]),
+  };
+  assert.match(
+    buildMerchantFeed([product(2), noPrimary], options).excluded[0].reason,
+    /product image URL/,
+  );
+});
+
+test("additional images reuse normalized URL validation, deduplicate, escape XML and keep source order", () => {
+  const item = product();
+  const first = "https://cdn.shopify.com/z.jpg?v=1&width=1000";
+  const second = "http://cdn.shopify.com/a.jpg";
+  item.images = gallery([
+    "https://CDN.SHOPIFY.COM:443/ring.jpg?v=1&width=1000",
+    first,
+    "",
+    "/relative.jpg",
+    "https://user:pass@example.com/credentials.jpg",
+    "https://example.com/" + "x".repeat(2000),
+    second,
+    "https://CDN.SHOPIFY.COM:443/z.jpg?v=1&width=1000",
+  ]);
+  const fields = itemFields(item);
+  assert.equal(fields.get("image_link"), item.featuredImage.url);
+  assert.deepEqual(fields.get("additional_image_link"), [first, second]);
+  assert.match(
+    buildMerchantFeed([item], options).xml,
+    /<g:additional_image_link>https:\/\/cdn\.shopify\.com\/z\.jpg\?v=1&amp;width=1000<\/g:additional_image_link>/,
+  );
+});
+
+test("additional images are limited to ten links and never use candidates after the first eleven", () => {
+  const urls = Array.from(
+    { length: 14 },
+    (_, i) => `https://example.com/${i}.jpg`,
+  );
+  const item = product();
+  assert.deepEqual(
+    itemFields({ ...item, images: gallery(urls, true) }).get(
+      "additional_image_link",
+    ),
+    urls.slice(0, 10),
+  );
+  assert.deepEqual(
+    itemFields({
+      ...item,
+      images: gallery([item.featuredImage.url, "invalid", ...urls], true),
+    }).get("additional_image_link"),
+    urls.slice(0, 9),
   );
 });
 

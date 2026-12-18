@@ -51,6 +51,10 @@ async function readFeed(context) {
           if (child.namespaceURI !== "http://base.google.com/ns/1.0") {
             throw new Error("Invalid Merchant Center attribute namespace.");
           }
+          if (child.localName === "additional_image_link") {
+            (values.additional_image_link ??= []).push(child.textContent);
+            continue;
+          }
           if (Object.hasOwn(values, child.localName)) {
             throw new Error("Duplicate item attribute.");
           }
@@ -103,6 +107,15 @@ test(
       assert.equal(link.search, "");
       assert.equal(link.hash, "");
       assert.match(item.image_link, /^https?:\/\//);
+      const additionalImages = item.additional_image_link ?? [];
+      assert.ok(additionalImages.length <= 10);
+      assert.equal(
+        new Set([item.image_link, ...additionalImages]).size,
+        1 + additionalImages.length,
+      );
+      for (const url of additionalImages) {
+        assert.match(url, /^https?:\/\//);
+      }
       assert.match(item.price, /^\d+\.\d{2} USD$/);
       assert.ok(Number.parseFloat(item.price) > 0);
       assert.match(item.shipping_weight, /^\d+\.\d{3} oz$/);
@@ -129,6 +142,8 @@ test(
           "shipping_weight",
           "title",
           ...(item.product_type ? ["product_type"] : []),
+          ...(item.google_product_category ? ["google_product_category"] : []),
+          ...(additionalImages.length ? ["additional_image_link"] : []),
         ].sort(),
       );
     }
@@ -219,9 +234,14 @@ test(
         await page.locator('head link[rel="canonical"]').getAttribute("href"),
         item.link,
       );
-      const image = await context.request.head(item.image_link);
-      assert.equal(image.status(), 200);
-      assert.match(image.headers()["content-type"], /^image\//);
+      for (const url of [
+        item.image_link,
+        ...(item.additional_image_link ?? []).slice(0, 1),
+      ]) {
+        const image = await context.request.head(url);
+        assert.equal(image.status(), 200);
+        assert.match(image.headers()["content-type"], /^image\//);
+      }
       await page.close();
     }
   },
