@@ -46,6 +46,10 @@ Use the Pin template in [content/](../../content/README.md#pin-template).
 Always use a UTM link
 ([measurement/](../../measurement/README.md#utm-convention)).
 
+## Pin Inventory
+
+Use the [Pinterest Pin Ledger](pins/README.md) as the single source of truth for product and pin status, publication IDs, pin copy, and change history. Image files remain separate linked assets; update the ledger when pins or products are added, edited, or removed.
+
 ## Cadence and Metrics
 
 - 5 to 10 new pins per week. Fresh pins matter more than repeated ones.
