@@ -90,6 +90,28 @@ function itemFields(item) {
   return fields;
 }
 
+test("color pilot requires the reviewed offer, Shopify color and matching copy", () => {
+  const pair = product("67502335164491");
+  pair.productType = "Earrings";
+  pair.description = "Drop earrings feature vibrant red sponge coral.";
+  const floral = { label: { value: "Floral" } };
+  pair.colorPattern = {
+    references: { nodes: [floral, { label: { value: "Red" } }] },
+  };
+  const fields = itemFields(pair);
+  assert.equal(fields.get("color"), "Red");
+  assert.equal(fields.get("description"), pair.description);
+  for (const override of [
+    { variants: product(2).variants },
+    { productType: "Ring" },
+    { description: "Sponge coral earrings." },
+    { colorPattern: null },
+    { colorPattern: { references: { nodes: [floral] } } },
+  ]) {
+    assert.ok(!itemFields({ ...pair, ...override }).has("color"));
+  }
+});
+
 test("verified metal preserves plating and fill without duplicating material in details", () => {
   for (const [metal, tag] of [
     ["  Sterling   Silver ", "sterling-silver"],

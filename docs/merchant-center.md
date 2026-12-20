@@ -75,6 +75,13 @@ shipping settings, or international restrictions.
   storefront's verified metal and primary-stone specifications. Conflicting
   sources suppress the affected fact only; local diagnostics do not exclude an
   otherwise eligible item. See the Phase 4 mapping below.
+- After Phase 4, a single-offer color pilot targets `shopify_67502335164491`.
+  Emit `Red` only while the earrings' Shopify `color-pattern` labels include
+  `Red` and the description still says “red sponge coral”. `Floral` is a
+  pattern, not a color. Leave the description unchanged. After release, verify
+  the processed color and compare the same ID in the refreshed Women's Earrings
+  recommendation before expanding. The report asks about description text;
+  a structured attribute alone may not clear it.
 - Text is XML-escaped and limited to Google's title/description lengths. XML
   control characters and unpaired surrogates are removed. No AI-generated text
   is introduced by the feed; merchants must still accurately label any

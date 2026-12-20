@@ -9,6 +9,9 @@ export type MerchantProduct = {
   tags: string[];
   metal?: { value: string } | null;
   primary_stone?: { value: string } | null;
+  colorPattern?: {
+    references: { nodes: { label?: { value: string } | null }[] } | null;
+  } | null;
   featuredImage: { url: string } | null;
   images?: {
     nodes: { url: string }[];
@@ -384,6 +387,17 @@ function renderItem(product: MerchantProduct, origin: string): ItemResult {
   }
   const { material, details } = getJewelryAttributes(product);
   if (material) attributes.push(["material", material]);
+  // One-offer pilot: Shopify mixes patterns (Floral) and colors in this list.
+  if (
+    variantId === "67502335164491" &&
+    jewelryType?.plural === "Earrings" &&
+    product.colorPattern?.references?.nodes.some(
+      (node) => node.label?.value === "Red",
+    ) &&
+    /\bred sponge coral\b/i.test(description)
+  ) {
+    attributes.push(["color", "Red"]);
+  }
   const detailXml = details.map(
     ({ name, value }) =>
       `<g:product_detail><g:section_name>Jewelry</g:section_name><g:attribute_name>${xmlText(name)}</g:attribute_name><g:attribute_value>${xmlText(value)}</g:attribute_value></g:product_detail>`,

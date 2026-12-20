@@ -369,7 +369,11 @@ test("production query fetches bounded gallery and published specs but no audit-
       query,
       /primary_stone: metafield\(namespace: "custom", key: "primary_stone"\)/,
     );
-    assert.equal([...query.matchAll(/metafield\(/g)].length, 2);
+    assert.match(
+      query,
+      /colorPattern: metafield\(namespace: "shopify", key: "color-pattern"\)/,
+    );
+    assert.equal([...query.matchAll(/metafield\(/g)].length, 3);
     assert.doesNotMatch(query, /barcode|selectedOptions/);
     return Response.json(page([product(1)]));
   });

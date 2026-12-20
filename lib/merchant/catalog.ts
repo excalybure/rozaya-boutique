@@ -45,6 +45,11 @@ function merchantProductsQuery({
         }
         metal: metafield(namespace: "custom", key: "metal") { value }
         primary_stone: metafield(namespace: "custom", key: "primary_stone") { value }
+        colorPattern: metafield(namespace: "shopify", key: "color-pattern") {
+          references(first: 2) {
+            nodes { ... on Metaobject { label: field(key: "label") { value } } }
+          }
+        }
         ${productFields}
         variants(first: 2) {
           pageInfo {
