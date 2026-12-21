@@ -4,6 +4,7 @@ import ProductGridItems from "components/layout/product-grid-items";
 import CatalogPagination from "components/layout/search/pagination";
 import {
   allJewelry,
+  categories,
   idLinkedCollections,
   jewelrySets,
   renamedCollections,
@@ -90,6 +91,62 @@ function titleFromHandle(handle: string) {
     .join(" ");
 }
 
+const collectionIntros = new Map([
+  [
+    allJewelry.handle,
+    "Explore jewelry by shape, color and scale. Start with a piece you wear often and compare its proportions with the measurements in each listing.",
+  ],
+  [
+    "art-deco",
+    "Look for the geometry of Art Deco in stepped edges, repeated shapes and contrasting colors. Check each listing for details about the piece’s age.",
+  ],
+  [
+    "bracelets",
+    "For a comfortable bracelet fit, compare the clasped length with a bracelet you own. For a rigid bangle, measure the inside diameter instead.",
+  ],
+  [
+    "earrings",
+    "Compare earring length, width and weight to get a feel for the scale of each pair. Check the photos and description for the fastening style.",
+  ],
+  [
+    jewelrySets.handle,
+    "Compare the shapes and colors that tie a jewelry set together. Check the listing for which pieces are included and how each one fastens.",
+  ],
+  [
+    "rings",
+    "Start with your ring size, then consider the width of the band. A wide band can feel snugger than a narrow one in the same size.",
+  ],
+  [
+    under100.handle,
+    "Browse jewelry under $100. For a gift that doesn’t require a ring size, compare pendant lengths or look for the earring style they wear most.",
+  ],
+  [
+    "necklaces",
+    "Browse necklaces and pendants by shape and scale. For a favorite fit, compare the chain length with a necklace you own and allow for the pendant drop.",
+  ],
+  [
+    "semi-precious-gemstones",
+    "Explore semi-precious gemstone jewelry by color and cut. Look closely at the photos to compare subtle variations in tone, banding and pattern.",
+  ],
+  [
+    "signed-costume-jewelry",
+    "Explore signed costume jewelry. When comparing maker’s marks, look for initials, logos or names on the clasp, the back of a piece or a small hanging tag.",
+  ],
+]);
+
+const relatedCollections = new Map([
+  [allJewelry.handle, "necklaces"],
+  ["necklaces", "semi-precious-gemstones"],
+  ["semi-precious-gemstones", "rings"],
+  ["rings", "bracelets"],
+  ["bracelets", "signed-costume-jewelry"],
+  ["signed-costume-jewelry", "art-deco"],
+  ["art-deco", "earrings"],
+  ["earrings", jewelrySets.handle],
+  [jewelrySets.handle, "necklaces"],
+  [under100.handle, "earrings"],
+]);
+
 async function getCategory(handle: string) {
   // Keep the old handle for Shopify lookups, not as a public price category.
   if (handle === under100.legacyHandle) {
@@ -109,6 +166,7 @@ async function getCategory(handle: string) {
 
   return {
     collection,
+    description: collection?.description || collectionIntros.get(handle),
     title: collection?.title || linked?.title || titleFromHandle(handle),
     pathname: collection?.path ?? `/search/${encodeURIComponent(handle)}`,
     unavailable: Boolean(linked && !collection),
@@ -120,9 +178,8 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const params = await props.params;
   const searchParams = (await props.searchParams) ?? {};
-  const { collection, title, pathname, unavailable } = await getCategory(
-    params.collection,
-  );
+  const { collection, description, title, pathname, unavailable } =
+    await getCategory(params.collection);
   const canonicalPage =
     getCatalogSort(searchParams.sort).slug ||
     getProductFilters(searchParams).length
@@ -137,7 +194,7 @@ export async function generateMetadata(
     },
     description:
       collection?.seo?.description ||
-      collection?.description ||
+      description ||
       `Explore ${title.toLowerCase()} at Rozaya Boutique.`,
   };
 }
@@ -145,9 +202,8 @@ export async function generateMetadata(
 export default async function CategoryPage(props: CategoryPageProps) {
   const searchParams = (await props.searchParams) ?? {};
   const params = await props.params;
-  const { collection, title, pathname, unavailable } = await getCategory(
-    params.collection,
-  );
+  const { collection, description, title, pathname, unavailable } =
+    await getCategory(params.collection);
   const page = getCatalogPage(searchParams.page);
 
   if (unavailable) {
@@ -189,6 +245,8 @@ export default async function CategoryPage(props: CategoryPageProps) {
   });
   if (!result) redirect(getCatalogPageUrl(pathname, searchParams, 1));
   const { products, filters, hasNextPage } = result;
+  const relatedHandle = relatedCollections.get(params.collection);
+  const related = categories.find(({ handle }) => handle === relatedHandle);
 
   return (
     <section className="py-4 lg:py-0">
@@ -199,9 +257,21 @@ export default async function CategoryPage(props: CategoryPageProps) {
         <h1 className="font-heading text-4xl tracking-[-0.03em] text-burgundy sm:text-5xl">
           {title}
         </h1>
-        {collection?.description ? (
+        {description ? (
           <p className="mt-4 max-w-2xl font-sans text-sm leading-7 text-charcoal/70">
-            {collection.description}
+            {description}
+            {related &&
+            products.length > 0 &&
+            page === 1 &&
+            !productFilters.length ? (
+              <Link
+                href={related.href}
+                prefetch={false}
+                className="ml-1 text-burgundy underline underline-offset-4"
+              >
+                Explore {related.title}
+              </Link>
+            ) : null}
           </p>
         ) : null}
       </header>
