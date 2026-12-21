@@ -293,6 +293,46 @@ function formatShippingWeight(weight: number | null, unit: string | null) {
   return typeof ounces === "number" ? `${ounces.toFixed(3)} oz` : null;
 }
 
+// Only read a reviewed Color field, never color words in styling suggestions,
+// gemstone names, metal specifications or Shopify's mixed pattern vocabulary.
+const COLORS = new Set([
+  "Black",
+  "Blue",
+  "Blue-green",
+  "Brown",
+  "Burgundy",
+  "Cream",
+  "Gold",
+  "Gray",
+  "Green",
+  "Multicolor",
+  "Orange",
+  "Pink",
+  "Purple",
+  "Red",
+  "Rose Gold",
+  "Silver",
+  "Teal",
+  "Violet",
+  "White",
+  "Yellow",
+]);
+
+function specificationColor(description: string) {
+  const footer = description.split("Specifications: ");
+  if (footer.length !== 2 || !footer[1]?.endsWith(".")) return null;
+  const fields = footer[1].slice(0, -1).split(" · ");
+  const colors = fields.filter((field) => field.startsWith("Color: "));
+  if (colors.length !== 1) return null;
+  const value = colors[0]!.slice("Color: ".length);
+  const parts = value.split("/");
+  return parts.length <= 3 &&
+    new Set(parts).size === parts.length &&
+    parts.every((part) => COLORS.has(part))
+    ? value
+    : null;
+}
+
 function renderItem(product: MerchantProduct, origin: string): ItemResult {
   const variant = product.variants.nodes[0];
   if (
@@ -316,7 +356,10 @@ function renderItem(product: MerchantProduct, origin: string): ItemResult {
   // Shopify's plain-text description can join a paragraph or line break to
   // this heading. Restore the boundary before applying Google's text limit.
   const description = plainText(
-    product.description.replace(/(?<=\S)Measurements\s*:/gu, " $&"),
+    product.description.replace(
+      /(?<=\S)(?:Measurements|Specifications)\s*:/gu,
+      " $&",
+    ),
     5000,
   );
   if (!title || !description) {
@@ -385,10 +428,13 @@ function renderItem(product: MerchantProduct, origin: string): ItemResult {
   if (jewelryType?.category) {
     attributes.push(["google_product_category", jewelryType.category]);
   }
-  const { material, details } = getJewelryAttributes(product);
+  const { material, details, isJewelry } = getJewelryAttributes(product);
   if (material) attributes.push(["material", material]);
-  // One-offer pilot: Shopify mixes patterns (Floral) and colors in this list.
-  if (
+  const color = isJewelry && specificationColor(description);
+  if (color) {
+    attributes.push(["color", color]);
+  } else if (
+    !description.includes("Specifications:") &&
     variantId === "67502335164491" &&
     jewelryType?.plural === "Earrings" &&
     product.colorPattern?.references?.nodes.some(

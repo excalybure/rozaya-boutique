@@ -75,13 +75,14 @@ shipping settings, or international restrictions.
   storefront's verified metal and primary-stone specifications. Conflicting
   sources suppress the affected fact only; local diagnostics do not exclude an
   otherwise eligible item. See the Phase 4 mapping below.
-- After Phase 4, a single-offer color pilot targets `shopify_67502335164491`.
-  Emit `Red` only while the earrings' Shopify `color-pattern` labels include
-  `Red` and the description still says “red sponge coral”. `Floral` is a
-  pattern, not a color. Leave the description unchanged. After release, verify
-  the processed color and compare the same ID in the refreshed Women's Earrings
-  recommendation before expanding. The report asks about description text;
-  a structured attribute alone may not clear it.
+- A reviewed Shopify description can end with a single specifications paragraph,
+  e.g. `Specifications: Material: Sterling Silver · Color: Red.` Use a single
+  `Color` field with one to three approved color names, primary first, separated
+  by `/`. Omit uncertain values. Never infer from styling suggestions, patterns,
+  stone identities or metal alone. Keep this paragraph current when editing an
+  item: its color supplies `g:color`. The original red coral pilot retains its
+  verified fallback until a specifications paragraph is present. Compare the
+  processed attribute and the description recommendation separately by offer ID.
 - Text is XML-escaped and limited to Google's title/description lengths. XML
   control characters and unpaired surrogates are removed. No AI-generated text
   is introduced by the feed; merchants must still accurately label any

@@ -90,6 +90,29 @@ function itemFields(item) {
   return fields;
 }
 
+test("reviewed Shopify specifications supply color without guessing from prose", () => {
+  const item = product();
+  const copy =
+    "Wear with a white shirt.Specifications: Material: Brass · Color: ";
+  for (const color of ["Black", "Blue/Green", "Red/White/Blue"]) {
+    const fields = itemFields({ ...item, description: `${copy}${color}.` });
+    assert.equal(fields.get("color"), color);
+    assert.match(fields.get("description"), /shirt\. Specifications:/);
+  }
+  for (const color of [
+    "Floral",
+    "Red/Red",
+    "Blue/Red/Green/Gray",
+    "Red · Color: Blue",
+    "",
+    "Black top",
+  ]) {
+    assert.ok(
+      !itemFields({ ...item, description: `${copy}${color}.` }).has("color"),
+    );
+  }
+});
+
 test("color pilot requires the reviewed offer, Shopify color and matching copy", () => {
   const pair = product("67502335164491");
   pair.productType = "Earrings";
