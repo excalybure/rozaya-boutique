@@ -137,6 +137,8 @@ const collectionIntros = new Map([
 const relatedCollections = new Map([
   [allJewelry.handle, "necklaces"],
   ["necklaces", "semi-precious-gemstones"],
+  ["heart-necklaces-and-pendants", "necklaces"],
+  ["hoop-earrings", "earrings"],
   ["semi-precious-gemstones", "rings"],
   ["rings", "bracelets"],
   ["bracelets", "signed-costume-jewelry"],
@@ -145,6 +147,17 @@ const relatedCollections = new Map([
   ["earrings", jewelrySets.handle],
   [jewelrySets.handle, "necklaces"],
   [under100.handle, "earrings"],
+]);
+
+const featuredStyles = new Map([
+  ["earrings", { href: "/search/hoop-earrings", title: "Hoop Earrings" }],
+  [
+    "necklaces",
+    {
+      href: "/search/heart-necklaces-and-pendants",
+      title: "Heart Necklaces & Pendants",
+    },
+  ],
 ]);
 
 async function getCategory(handle: string) {
@@ -247,6 +260,7 @@ export default async function CategoryPage(props: CategoryPageProps) {
   const { products, filters, hasNextPage } = result;
   const relatedHandle = relatedCollections.get(params.collection);
   const related = categories.find(({ handle }) => handle === relatedHandle);
+  const links = [featuredStyles.get(params.collection), related];
 
   return (
     <section className="py-4 lg:py-0">
@@ -260,18 +274,20 @@ export default async function CategoryPage(props: CategoryPageProps) {
         {description ? (
           <p className="mt-4 max-w-2xl font-sans text-sm leading-7 text-charcoal/70">
             {description}
-            {related &&
-            products.length > 0 &&
-            page === 1 &&
-            !productFilters.length ? (
-              <Link
-                href={related.href}
-                prefetch={false}
-                className="ml-1 text-burgundy underline underline-offset-4"
-              >
-                Explore {related.title}
-              </Link>
-            ) : null}
+            {products.length > 0 && page === 1 && !productFilters.length
+              ? links.map((link) =>
+                  link ? (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      prefetch={false}
+                      className="ml-1 text-burgundy underline underline-offset-4"
+                    >
+                      Explore {link.title}
+                    </Link>
+                  ) : null,
+                )
+              : null}
           </p>
         ) : null}
       </header>
