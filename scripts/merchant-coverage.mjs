@@ -7,6 +7,7 @@ import {
   buildMerchantFeed,
   getImageUrl,
   getJewelryAttributes,
+  getListingReview,
   getProductCondition,
   getStoredWeightStatus,
 } from "../lib/merchant/feed.ts";
@@ -174,10 +175,11 @@ export function auditCatalog(products, exports = {}) {
         );
       }
     }
-    if (getProductCondition(product.tags) === "new") {
+    const brand = getListingReview(product)?.brand;
+    if (!brand && getProductCondition(product.tags) === "new") {
       missingRequired.brand++;
       note.reasons.push("Missing verified brand for a new product.");
-    } else if (nonempty(product.maker?.value)) {
+    } else if (!brand && nonempty(product.maker?.value)) {
       note.reasons.push(
         "Review maker: storefront attribution is not verified brand evidence.",
       );

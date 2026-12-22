@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { listingReviews } from "./listing-reviews.mjs";
+
 export type ProductCondition = "new" | "used" | "refurbished";
 
 export type MerchantProduct = {
@@ -153,6 +156,29 @@ function findJewelryType(type: string) {
   );
 }
 
+// Fail closed on copy, classification or specification changes, not stock or price.
+export function reviewSource(product: MerchantProduct) {
+  return createHash("sha256")
+    .update(
+      JSON.stringify([
+        product.title,
+        product.description,
+        product.productType,
+        product.metal?.value,
+        product.primary_stone?.value,
+        product.tags.filter((tag) => /^(metal|stone):/.test(tag)).sort(),
+      ]),
+    )
+    .digest("hex")
+    .slice(0, 24);
+}
+
+export function getListingReview(product: MerchantProduct) {
+  const id = product.variants.nodes[0]?.id.split("/").pop();
+  const review = id ? listingReviews[id] : undefined;
+  return review && review.source === reviewSource(product) ? review : undefined;
+}
+
 export function getJewelryAttributes(product: MerchantProduct) {
   const details: { name: string; value: string }[] = [];
   const issues: string[] = [];
@@ -231,6 +257,10 @@ export function getJewelryAttributes(product: MerchantProduct) {
   } else if (!stone && product.primary_stone?.value) {
     issues.push("Review primary stone: unsupported storefront specification.");
   }
+  const review = getListingReview(product);
+  material ??= review?.material ?? null;
+  for (const [name, value] of Object.entries(review?.details ?? {}))
+    addDetail(name, value);
   return { isJewelry, material, details, issues };
 }
 
@@ -352,7 +382,8 @@ function renderItem(product: MerchantProduct, origin: string): ItemResult {
   if (!variantId || variantId.length > 40 || !product.handle.trim()) {
     return { reason: "Missing stable variant ID or product handle." };
   }
-  const title = plainText(product.title, 150);
+  const review = getListingReview(product);
+  const title = plainText(review?.title ?? product.title, 150);
   // Shopify's plain-text description can join a paragraph or line break to
   // this heading. Restore the boundary before applying Google's text limit.
   const description = plainText(
@@ -401,7 +432,6 @@ function renderItem(product: MerchantProduct, origin: string): ItemResult {
   ).toString();
   const attributes: [string, string][] = [
     ["id", `shopify_${variantId}`],
-    ["title", title],
     ["description", description],
     ["link", link],
     ["image_link", image],
@@ -420,8 +450,12 @@ function renderItem(product: MerchantProduct, origin: string): ItemResult {
     attributes.push(["additional_image_link", url]);
     if (imageUrls.size === 11) break;
   }
-  const productType = plainText(product.productType, 750);
-  const jewelryType = findJewelryType(productType);
+  if (review?.brand) attributes.push(["brand", review.brand]);
+  const productType = review?.type ?? plainText(product.productType, 750);
+  const jewelryType =
+    review?.type === "Jewelry Sets"
+      ? { plural: "Jewelry Sets", category: "6463" }
+      : findJewelryType(productType);
   if (productType) {
     attributes.push(["product_type", jewelryType?.plural ?? productType]);
   }
@@ -452,6 +486,9 @@ function renderItem(product: MerchantProduct, origin: string): ItemResult {
   // also do not prove identifier_exists=no. Leave unverified UPIs unspecified.
   return {
     xml: `<item>\n${[
+      review?.title
+        ? `<g:structured_title><g:digital_source_type>trained_algorithmic_media</g:digital_source_type><g:content>${xmlText(title)}</g:content></g:structured_title>`
+        : `<g:title>${xmlText(title)}</g:title>`,
       ...attributes.map(
         ([key, value]) => `<g:${key}>${xmlText(value)}</g:${key}>`,
       ),

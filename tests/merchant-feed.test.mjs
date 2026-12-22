@@ -6,7 +6,9 @@ import { getMerchantProducts } from "../lib/merchant/catalog.ts";
 import {
   buildMerchantFeed,
   getProductCondition,
+  reviewSource,
 } from "../lib/merchant/feed.ts";
+import { listingReviews } from "../lib/merchant/listing-reviews.mjs";
 import { CANONICAL_ORIGIN } from "../lib/seo.ts";
 
 const options = {
@@ -47,6 +49,40 @@ function page(nodes, hasNextPage = false, endCursor = null) {
     data: { products: { nodes, pageInfo: { hasNextPage, endCursor } } },
   };
 }
+
+test("reviewed attributes are offer-specific and expire with evidence, not price", (t) => {
+  const item = product(999);
+  listingReviews[999] = {
+    source: reviewSource(item),
+    brand: "A & B",
+    title: "A & B Ring",
+    type: "Jewelry Sets",
+    material: "Silver",
+    details: { "Ring size": "7" },
+  };
+  t.after(() => delete listingReviews[999]);
+  item.variants.nodes[0].price.amount = "27.00";
+  const xml = buildMerchantFeed([item], options).xml;
+  assert.match(xml, /<g:brand>A &amp; B<\/g:brand>/);
+  assert.match(
+    xml,
+    /<g:structured_title><g:digital_source_type>trained_algorithmic_media<\/g:digital_source_type><g:content>A &amp; B Ring<\/g:content>/,
+  );
+  assert.doesNotMatch(xml, /<g:title>/);
+  assert.match(xml, /<g:google_product_category>6463</);
+  assert.match(xml, /<g:material>Silver</);
+  assert.match(xml, /<g:attribute_name>Ring size</);
+  for (const changed of [
+    product(998),
+    { ...item, description: "Changed" },
+    { ...item, tags: ["metal:gold-plated"] },
+  ]) {
+    const fields = itemFields(changed);
+    assert.equal(fields.get("title"), item.title);
+    assert.equal(fields.has("brand"), false);
+    assert.equal(fields.has("product_detail"), false);
+  }
+});
 
 function itemFields(item) {
   const { xml, itemCount, excluded } = buildMerchantFeed([item], options);

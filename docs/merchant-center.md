@@ -50,8 +50,17 @@ shipping settings, or international restrictions.
   duplicates after URL normalization. No usable gallery link means the
   attribute is omitted, not that the item is excluded.
 - Known singular/plural jewelry product types share one plural feed label.
-  Only exact Shopify type matches with a verified Google category get a
-  `google_product_category`; tags and titles are not used to infer one.
+  Exact Shopify types determine category unless a reviewed offer corrects it
+  (e.g. Jewelry Sets, category 6463). No automatic title keyword matching.
+- `lib/merchant/listing-reviews.mjs` contains feed-only exceptions keyed by
+  variant digits. Only use explicit listing evidence for the maker, material,
+  type, fit and other details. Keep component and plating qualifiers. Never
+  treat a crystal supplier, hallmark alone or store vendor as the maker.
+  After reviewing the current `getMerchantProducts` record, use `reviewSource`
+  from `feed.ts` for its source fingerprint. Copy, type, metal or stone changes
+  invalidate the exception until re-reviewed; inventory and prices stay live.
+  AI-edited titles use [structured_title](https://support.google.com/merchants/answer/6324415)
+  instead of `title`, with `trained_algorithmic_media`. Reconcile both formats.
 - A product page with exactly one variant publishes a single Schema.org `Offer`
   with its canonical product URL and the variant's price, currency and
   availability. The feed is unchanged by this markup.
