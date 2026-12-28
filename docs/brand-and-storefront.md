@@ -86,6 +86,13 @@ with images.
 | `/search/jewelry-sets`                                                                        | Jewelry Sets            | Uses `jewelry-sets` collection if published to Headless; otherwise filters `all-jewelry` by Shopify taxonomy ID `aa-6-7` (**Jewelry Sets**) |
 | `/search/diamond`, `/search/gold-jewelry`                                                     | _(Retired)_             | Redirect to Shop all                                                                                                                        |
 
+Necklaces, Earrings, Bracelets and Under $100 use storefront SEO defaults in
+`app/search/[collection]/page.tsx`. Shopify SEO fields take precedence, and a
+Shopify collection description overrides the default introduction and fallback
+meta description. The four pages link between the price and category collections
+on populated first pages without product filters. Category links from Under $100
+open the full collections, not price-filtered results.
+
 ## 5. Storefront UI & Engineering Conventions
 
 - **Mock before implementing major UI changes:** Present standalone HTML or

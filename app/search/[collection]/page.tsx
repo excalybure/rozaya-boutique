@@ -102,11 +102,11 @@ const collectionIntros = new Map([
   ],
   [
     "bracelets",
-    "For a comfortable bracelet fit, compare the clasped length with a bracelet you own. For a rigid bangle, measure the inside diameter instead.",
+    "For a cuff bracelet, check the opening as well as the inside width. For a slip-on bangle, compare the inside diameter with one that slides comfortably over your hand.",
   ],
   [
     "earrings",
-    "Compare earring length, width and weight to get a feel for the scale of each pair. Check the photos and description for the fastening style.",
+    "For a close fit, start with studs or small hoops. For movement, compare the length of drop and dangle earrings. Check the fastening for clip-on or pierced styles.",
   ],
   [
     jewelrySets.handle,
@@ -118,11 +118,11 @@ const collectionIntros = new Map([
   ],
   [
     under100.handle,
-    "Browse jewelry under $100. For a gift that doesn’t require a ring size, compare pendant lengths or look for the earring style they wear most.",
+    "Looking for a jewelry gift under $100? Start with a style they wear often, like a pair of hoops. For a pendant, check whether a chain is included.",
   ],
   [
     "necklaces",
-    "Browse necklaces and pendants by shape and scale. For a favorite fit, compare the chain length with a necklace you own and allow for the pendant drop.",
+    "Compare pearl strands and pendant necklaces with a necklace you already wear. To see where a pendant will sit, allow for its drop and check whether the chain is included.",
   ],
   [
     "semi-precious-gemstones",
@@ -131,6 +131,41 @@ const collectionIntros = new Map([
   [
     "signed-costume-jewelry",
     "Explore signed costume jewelry. When comparing maker’s marks, look for initials, logos or names on the clasp, the back of a piece or a small hanging tag.",
+  ],
+]);
+
+const collectionSeo = new Map([
+  [
+    "necklaces",
+    {
+      title: "Necklaces & Pendants | Pearls and Gemstones",
+      description:
+        "Shop necklaces and pendants, from pearl strands to turquoise designs. Compare chain lengths, pendant sizes and vintage details.",
+    },
+  ],
+  [
+    "earrings",
+    {
+      title: "Earrings | Studs, Hoops, Drops & Clip-Ons",
+      description:
+        "Shop earrings for pierced ears and clip-on styles. Compare vintage studs, hoops and dangle earrings by size, shape and fastening.",
+    },
+  ],
+  [
+    "bracelets",
+    {
+      title: "Bracelets | Cuffs, Bangles & Vintage Styles",
+      description:
+        "Browse cuff bracelets, bangles and vintage bracelets. Compare widths, openings and clasp styles to find a comfortable fit.",
+    },
+  ],
+  [
+    under100.handle,
+    {
+      title: "Jewelry Under $100 | Necklaces, Earrings & Bracelets",
+      description:
+        "Shop jewelry under $100, including pendant necklaces, earrings and bracelets. Find a gift by comparing styles, colors and sizes.",
+    },
   ],
 ]);
 
@@ -149,14 +184,28 @@ const relatedCollections = new Map([
   [under100.handle, "earrings"],
 ]);
 
-const featuredStyles = new Map([
-  ["earrings", { href: "/search/hoop-earrings", title: "Hoop Earrings" }],
+const budgetLink = { href: under100.href, title: "Jewelry Under $100" };
+const featuredLinks = new Map([
+  [
+    "earrings",
+    [{ href: "/search/hoop-earrings", title: "Hoop Earrings" }, budgetLink],
+  ],
+  ["bracelets", [budgetLink]],
+  [
+    under100.handle,
+    categories.filter(
+      ({ handle }) => handle === "necklaces" || handle === "bracelets",
+    ),
+  ],
   [
     "necklaces",
-    {
-      href: "/search/heart-necklaces-and-pendants",
-      title: "Heart Necklaces & Pendants",
-    },
+    [
+      {
+        href: "/search/heart-necklaces-and-pendants",
+        title: "Heart Necklaces & Pendants",
+      },
+      budgetLink,
+    ],
   ],
 ]);
 
@@ -193,6 +242,7 @@ export async function generateMetadata(
   const searchParams = (await props.searchParams) ?? {};
   const { collection, description, title, pathname, unavailable } =
     await getCategory(params.collection);
+  const seo = collectionSeo.get(params.collection);
   const canonicalPage =
     getCatalogSort(searchParams.sort).slug ||
     getProductFilters(searchParams).length
@@ -200,13 +250,15 @@ export async function generateMetadata(
       : getCatalogPage(searchParams.page);
 
   return {
-    title: collection?.seo?.title || title,
+    title: collection?.seo?.title || seo?.title || title,
     ...(unavailable && { robots: { index: false } }),
     alternates: {
       canonical: getCatalogCanonicalUrl(pathname, canonicalPage),
     },
     description:
       collection?.seo?.description ||
+      collection?.description ||
+      seo?.description ||
       description ||
       `Explore ${title.toLowerCase()} at Rozaya Boutique.`,
   };
@@ -260,7 +312,7 @@ export default async function CategoryPage(props: CategoryPageProps) {
   const { products, filters, hasNextPage } = result;
   const relatedHandle = relatedCollections.get(params.collection);
   const related = categories.find(({ handle }) => handle === relatedHandle);
-  const links = [featuredStyles.get(params.collection), related];
+  const links = [...(featuredLinks.get(params.collection) ?? []), related];
 
   return (
     <section className="py-4 lg:py-0">
