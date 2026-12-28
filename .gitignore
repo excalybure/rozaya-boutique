@@ -31,6 +31,13 @@ yarn-error.log*
 !.env.example
 /shopify-admin-reports/
 
+# Local catalog audits and SEO previews
+/primary-color-proposals.csv
+/google-listing-audit.csv
+/google-feed-preview.csv
+/google-organic-opportunities.csv
+/google-organic-shopify-preview.json
+
 # vercel
 .vercel
 

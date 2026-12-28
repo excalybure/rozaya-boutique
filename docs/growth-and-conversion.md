@@ -25,7 +25,7 @@ attract new customers and convert visits into sales.
 | Tool                                    | What it measures                                             | Current state & caveats                                                                                                                                                                                                                                                         |
 | --------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Google Analytics 4** (`G-TRN9M05P8C`) | Storefront visitors, landing pages, referrers, UTM campaigns | Installed via `lib/privacy/google-analytics.ts` (replaced earlier `GTM-NSQCMF95` container). Loads only after Shopify analytics consent; ad storage/personalization remain denied. Google consent warnings about denied ad signals are expected and do not stop visit counting. |
-| **Google Search Console**               | Organic Google Search impressions, queries, clicks, indexing | Domain verified and `https://rozaya-boutique.com/sitemap.xml` submitted. Watch non-brand **Queries** (excluding "rozaya") to separate real customer discovery from team checks.                                                                                                 |
+| **Google Search Console**               | Organic Google Search impressions, queries, clicks, indexing | Domain verified and `https://rozaya-boutique.com/sitemap.xml` submitted. Non-brand queries can still include team searches for specific products.                                                                                                                               |
 | **Bing Webmaster Tools**                | Organic Bing/Yahoo/DuckDuckGo discovery                      | Imported from Google Search Console.                                                                                                                                                                                                                                            |
 | **Google Merchant Center**              | Free-listing eligibility, product impressions, clicks        | Scheduled feed: `https://rozaya-boutique.com/feeds/google.xml` (label `ROZAYA-USD`).                                                                                                                                                                                            |
 | **Shopify Analytics**                   | Checkout & order metrics only                                | **Shows 0 storefront sessions by design** because the public Next.js storefront on Vercel does not automatically report page views to Shopify. Zero there means uninstrumented storefront, not zero visitors.                                                                   |
@@ -41,6 +41,24 @@ attract new customers and convert visits into sales.
    filter (tested first in Testing mode) for stable home/office IPs.
 3. **Do not sum Search Console + Merchant Center clicks:** Their click counts
    can overlap across Google surfaces.
+
+### Keeping storefront tests separate from discovery
+
+- Use direct URLs and Search Console URL Inspection, not public Google searches
+  or clicks on listings. Private browsing does not exclude test clicks.
+- For routine QA, use local or preview URLs. The GA4 tag is consent-gated, not
+  hostname-gated. Limit GA4 reports to the production hostname and decline
+  analytics in a dedicated QA profile when not testing consent or analytics.
+- For necessary production QA, note the date, time zone, pages and test actions
+  without personal identifiers. For consented tests from a stable network,
+  verify any approved internal traffic rule in GA4 Testing mode against a
+  control visit before considering an active filter. Active exclusions discard
+  matching events going forward; they do not clean historical reports or affect
+  Search Console or Merchant Center.
+- Compare equal complete periods, annotate test windows and report small counts
+  as observed, not as unique shoppers. Do not subtract guessed test clicks or
+  infer designer demand from isolated visits. Check for repeat non-brand
+  exposure across pages and corroborate with non-test Shopify orders.
 
 ## 3. Foundations Already Completed
 
