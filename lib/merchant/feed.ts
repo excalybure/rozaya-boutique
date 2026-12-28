@@ -32,7 +32,10 @@ export type MerchantProduct = {
   };
 };
 
+export type FeedTarget = "google" | "bing";
+
 type FeedOptions = {
+  target?: FeedTarget;
   origin: string;
   hiddenProductTag: string;
 };
@@ -363,7 +366,11 @@ function specificationColor(description: string) {
     : null;
 }
 
-function renderItem(product: MerchantProduct, origin: string): ItemResult {
+function renderItem(
+  product: MerchantProduct,
+  origin: string,
+  target: FeedTarget,
+): ItemResult {
   const variant = product.variants.nodes[0];
   if (
     !variant ||
@@ -486,7 +493,7 @@ function renderItem(product: MerchantProduct, origin: string): ItemResult {
   // also do not prove identifier_exists=no. Leave unverified UPIs unspecified.
   return {
     xml: `<item>\n${[
-      review?.title
+      target === "google" && review?.title
         ? `<g:structured_title><g:digital_source_type>trained_algorithmic_media</g:digital_source_type><g:content>${xmlText(title)}</g:content></g:structured_title>`
         : `<g:title>${xmlText(title)}</g:title>`,
       ...attributes.map(
@@ -518,7 +525,7 @@ export function buildMerchantFeed(
     if (variantId && ids.has(variantId)) {
       throw new Error("Duplicate variant ID in Merchant Center catalog.");
     }
-    const item = renderItem(product, origin);
+    const item = renderItem(product, origin, options.target ?? "google");
     if (item.xml !== undefined) {
       items.push(item.xml);
       if (product.variants.nodes[0]?.weight === 0) {

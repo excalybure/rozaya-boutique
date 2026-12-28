@@ -69,6 +69,19 @@ test("reviewed attributes are offer-specific and expire with evidence, not price
     /<g:structured_title><g:digital_source_type>trained_algorithmic_media<\/g:digital_source_type><g:content>A &amp; B Ring<\/g:content>/,
   );
   assert.doesNotMatch(xml, /<g:title>/);
+  const catalog = [item, product(998)];
+  const google = buildMerchantFeed(catalog, options);
+  const bing = buildMerchantFeed(catalog, { ...options, target: "bing" });
+  assert.equal(bing.itemCount, 2);
+  assert.equal(bing.xml.match(/<g:title>/g)?.length, 2);
+  assert.match(bing.xml, /<g:title>A &amp; B Ring<\/g:title>/);
+  assert.deepEqual(bing, {
+    ...google,
+    xml: google.xml.replace(
+      /<g:structured_title>.*?<\/g:structured_title>/,
+      "<g:title>A &amp; B Ring</g:title>",
+    ),
+  });
   assert.match(xml, /<g:google_product_category>6463</);
   assert.match(xml, /<g:material>Silver</);
   assert.match(xml, /<g:attribute_name>Ring size</);

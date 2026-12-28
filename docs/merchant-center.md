@@ -1,5 +1,14 @@
 # Google Merchant Center
 
+## Microsoft Merchant Center compatibility
+
+Use `https://rozaya-boutique.com/feeds/bing.xml` for Microsoft's daily URL
+download. It shares Google's catalog and reviewed title text but always emits
+`g:title`. Keep Google on `/feeds/google.xml` for its structured title disclosures.
+Before switching, compare IDs and title text across both feeds. After a new
+download, check Microsoft Diagnostics for missing titles and compare active
+offers against the current catalog, not a historical inventory count.
+
 ## Scheduled product feed
 
 In Merchant Center, select **Add products from a file → Enter a link to your
