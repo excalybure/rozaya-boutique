@@ -109,23 +109,38 @@ location or service area that is not accurate.
 - Microsoft Merchant Center downloads `/feeds/bing.xml` daily. This is separate
   from organic indexing and the IndexNow job below.
 
-### IndexNow (Node 22.18+, single persistent runner)
+### IndexNow (one runner only)
 
-`node scripts/indexnow.mjs` previews changes without writing or submitting.
-After owner approval, deploy the public ownership proof `/indexnow.txt` and
-run `node scripts/indexnow.mjs baseline` once. This records the current catalog
-in `.indexnow/catalog.json` without notifying search engines about old inventory.
-Do not put credentials in the public proof file.
+The [GitHub workflow](../../.github/workflows/indexnow.yml) compares public
+product and named collection sitemap URLs and `lastmod`, including removals.
+It cannot detect edits without a timestamp change. `/indexnow.txt` is public
+ownership proof, not a place for credentials. No Shopify token or PAT is needed.
 
-After approval to activate submissions, use a single hourly scheduled task on
-a persistent machine with dependencies installed. Run `node scripts/indexnow.mjs send`
-from the repository root, log stdout/stderr, and disable overlapping instances.
-Deploying the storefront alone does not schedule this job. It compares product
-and collection URLs and sitemap lastmod timestamps, not page contents; changes
-without a timestamp change need separate review. Removed URLs are included.
-HTTP 200/202 means received, not indexed. Failures retain the previous snapshot
-for retry on the next run. Investigate large removal warnings against inventory
-and sitemap health before resetting any baseline.
+1. Before release, confirm `INDEXNOW_ENABLED` is absent or false in Actions
+   variables (including inherited variables). Verify that Actions can write
+   `indexnow-state` with `GITHUB_TOKEN` and Vercel will not deploy that branch.
+   Do not relax protections on `main`.
+2. After approval, in Actions → IndexNow → Run workflow on `main`, choose
+   `baseline` once. It creates an independent public `indexnow-state` branch
+   with only `catalog.json` (URLs and timestamps). It never submits inventory
+   or overwrites existing state. Confirm the count and check Vercel activity.
+3. Run `preview` on `main`. Expect `changed` and `removed` arrays; investigate
+   unexpected URLs. `wouldBaseline` means no state exists. Preview never writes
+   or submits. Neither manual mode can send, even after activation.
+4. Only with separate owner approval, set the repository Actions variable
+   `INDEXNOW_ENABLED` to `true`. Scheduled jobs otherwise skip. Runs serialize
+   at minute 17 hourly UTC (best effort), with a five-minute timeout. To pause,
+   remove the variable and cancel any active run. Monitor Actions failures and
+   check periodically for inactive schedules.
+
+HTTP 200/202 means received, not indexed. Unchanged runs make no commit.
+Failed submissions leave the last snapshot for retry. If acceptance occurs
+before a timeout or failed Git push, the next run may repeat that batch.
+Pause and inspect branch permissions, inventory and sitemap health on repeated
+failures or large removals. Never delete state to bypass a warning.
+
+Local `node scripts/indexnow.mjs preview` (Node 22.18+) uses a **separate**
+`.indexnow/catalog.json`. Do not run a parallel local sender.
 
 ## Listing Quality That Supports Search
 

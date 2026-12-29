@@ -1,0 +1,40 @@
+name: IndexNow
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: No manual submissions
+        required: true
+        type: choice
+        default: preview
+        options: [preview, baseline]
+  schedule:
+    - cron: "17 * * * *"
+
+concurrency:
+  group: indexnow-catalog
+  cancel-in-progress: false
+
+jobs:
+  catalog:
+    if: >-
+      github.repository == 'excalybure/rozaya-boutique' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.INDEXNOW_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install only the sitemap parser and its dependency
+        run: npm install --prefix scripts --ignore-scripts --no-save --no-package-lock --no-audit saxes@6.0.0 xmlchars@2.2.0
+      - name: Compare with durable catalog
+        env:
+          MODE: ${{ inputs.mode }}
+          ENABLED: ${{ vars.INDEXNOW_ENABLED }}
+        run: node scripts/indexnow-actions.mjs

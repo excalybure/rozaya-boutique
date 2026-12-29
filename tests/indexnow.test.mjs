@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { test } from "node:test";
+import { selectMode, sync } from "../scripts/indexnow-actions.mjs";
 import { catalog, run } from "../scripts/indexnow.mjs";
 import { CANONICAL_ORIGIN as origin } from "../lib/seo.ts";
 
@@ -70,4 +72,67 @@ test("baseline, preview, ownership validation, failed retry and accepted batch",
   ]);
   xml = sitemap(["d"], "03");
   await assert.rejects(job("send"), /churn/);
+});
+
+test("only explicitly enabled schedules can submit", () => {
+  const manual = { GITHUB_EVENT_NAME: "workflow_dispatch", ENABLED: "true" };
+  const scheduled = { GITHUB_EVENT_NAME: "schedule" };
+  assert.equal(selectMode({ ...manual, MODE: "preview" }), "preview");
+  assert.equal(selectMode({ ...manual, MODE: "baseline" }), "baseline");
+  assert.throws(() => selectMode({ ...manual, MODE: "send" }));
+  assert.throws(() => selectMode(scheduled));
+  assert.throws(() => selectMode({ ...scheduled, ENABLED: "false" }));
+  assert.equal(selectMode({ ...scheduled, ENABLED: "true" }), "send");
+});
+
+test("fresh runners restore only committed state and retry failed batches", async (t) => {
+  const cwd = await mkdtemp(new URL("./indexnow-", import.meta.url));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const git = (...args) =>
+    execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  git("init", "--bare", "-q", "remote.git");
+  const head = () => git("--git-dir=remote.git", "show-ref", "--heads");
+  let day = "01";
+  let status = 429;
+  let posts = 0;
+  let id = 0;
+  const job = (mode) => {
+    const runner = `runner-${++id}`;
+    git("init", "-q", runner);
+    git("-C", runner, "remote", "add", "origin", "../remote.git");
+    return sync(mode, `${cwd}/${runner}`, async (url, options) => {
+      if (url === `${origin}/sitemap.xml`)
+        return new Response(sitemap(["a"], day));
+      if (url === `${origin}/indexnow.txt`)
+        return new Response(
+          await readFile(new URL("../public/indexnow.txt", import.meta.url)),
+        );
+      assert.deepEqual(JSON.parse(options.body).urlList, [
+        `${origin}/search/rings`,
+      ]);
+      posts++;
+      return new Response(null, { status });
+    });
+  };
+  await assert.rejects(job("send"), /Missing remote baseline/);
+  assert.deepEqual(await job("preview"), { wouldBaseline: 2 });
+  assert.deepEqual(await job("baseline"), { baseline: 2 });
+  const initial = head();
+  assert.match(initial, /^[a-f0-9]+ refs\/heads\/indexnow-state$/);
+  await assert.rejects(job("baseline"), /already exists/);
+  day = "02";
+  assert.deepEqual(await job("preview"), {
+    changed: [`${origin}/search/rings`],
+    removed: [],
+  });
+  assert.equal(posts, 0);
+  await assert.rejects(job("send"), /429/);
+  assert.equal(head(), initial);
+  status = 200;
+  assert.deepEqual(await job("send"), { submitted: 1, status });
+  const accepted = head();
+  assert.notEqual(accepted, initial);
+  assert.deepEqual(await job("send"), { submitted: 0 });
+  assert.equal(head(), accepted);
+  assert.equal(posts, 2);
 });
