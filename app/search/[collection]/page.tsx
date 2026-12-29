@@ -172,6 +172,9 @@ const collectionSeo = new Map([
 const relatedCollections = new Map([
   [allJewelry.handle, "necklaces"],
   ["necklaces", "semi-precious-gemstones"],
+  ["pendant-necklaces", "necklaces"],
+  ["drop-and-dangle-earrings", "earrings"],
+  ["cuff-bracelets", "bracelets"],
   ["heart-necklaces-and-pendants", "necklaces"],
   ["hoop-earrings", "earrings"],
   ["semi-precious-gemstones", "rings"],
@@ -185,12 +188,33 @@ const relatedCollections = new Map([
 ]);
 
 const budgetLink = { href: under100.href, title: "Jewelry Under $100" };
+const hoopLink = { href: "/search/hoop-earrings", title: "Hoop Earrings" };
+const heartLink = {
+  href: "/search/heart-necklaces-and-pendants",
+  title: "Heart Necklaces & Pendants",
+};
 const featuredLinks = new Map([
   [
     "earrings",
-    [{ href: "/search/hoop-earrings", title: "Hoop Earrings" }, budgetLink],
+    [
+      hoopLink,
+      {
+        href: "/search/drop-and-dangle-earrings",
+        title: "Drop & Dangle Earrings",
+      },
+      budgetLink,
+    ],
   ],
-  ["bracelets", [budgetLink]],
+  ["drop-and-dangle-earrings", [hoopLink]],
+  [
+    "bracelets",
+    [{ href: "/search/cuff-bracelets", title: "Cuff Bracelets" }, budgetLink],
+  ],
+  [
+    "cuff-bracelets",
+    categories.filter(({ handle }) => handle === "signed-costume-jewelry"),
+  ],
+  ["pendant-necklaces", [heartLink, budgetLink]],
   [
     under100.handle,
     categories.filter(
@@ -200,10 +224,8 @@ const featuredLinks = new Map([
   [
     "necklaces",
     [
-      {
-        href: "/search/heart-necklaces-and-pendants",
-        title: "Heart Necklaces & Pendants",
-      },
+      heartLink,
+      { href: "/search/pendant-necklaces", title: "Pendant Necklaces" },
       budgetLink,
     ],
   ],
