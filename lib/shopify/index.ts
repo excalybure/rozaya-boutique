@@ -602,7 +602,7 @@ export async function getPages(): Promise<Page[]> {
 
 export async function getProduct(handle: string): Promise<Product | undefined> {
   "use cache";
-  cacheTag(TAGS.products);
+  cacheTag(TAGS.products, TAGS.collections);
   cacheLife("days");
 
   if (!isShopifyConfigured) {

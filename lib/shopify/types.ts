@@ -156,6 +156,7 @@ export type ShopifyCollection = {
 };
 
 export type ShopifyProduct = {
+  collections?: { nodes: { handle: string }[] };
   id: string;
   handle: string;
   availableForSale: boolean;

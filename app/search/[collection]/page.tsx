@@ -136,11 +136,19 @@ const collectionIntros = new Map([
 
 const collectionSeo = new Map([
   [
+    "rings",
+    {
+      title: "Rings | Vintage, Sterling Silver & Gemstone",
+      description:
+        "Shop one-of-a-kind rings in sterling silver and gold, with amethyst, lapis and garnet. Check the ring size and band width in each listing.",
+    },
+  ],
+  [
     "necklaces",
     {
-      title: "Necklaces & Pendants | Pearls and Gemstones",
+      title: "Necklaces | Vintage, Sterling Silver, 14K Gold & Pearl",
       description:
-        "Shop necklaces and pendants, from pearl strands to turquoise designs. Compare chain lengths, pendant sizes and vintage details.",
+        "Shop pre-owned necklaces in sterling silver, 14K gold, pearl and gemstone beads. Compare lengths, pendant sizes and hallmarks.",
     },
   ],
   [
@@ -154,9 +162,9 @@ const collectionSeo = new Map([
   [
     "bracelets",
     {
-      title: "Bracelets | Cuffs, Bangles & Vintage Styles",
+      title: "Bracelets | Sterling Silver Cuffs, Bangles & Links",
       description:
-        "Browse cuff bracelets, bangles and vintage bracelets. Compare widths, openings and clasp styles to find a comfortable fit.",
+        "Shop pre-owned sterling silver cuffs, bangles and link bracelets, including Taxco pieces. Compare inside width, opening and clasp.",
     },
   ],
   [
@@ -206,6 +214,10 @@ const featuredLinks = new Map([
     ],
   ],
   ["drop-and-dangle-earrings", [hoopLink]],
+  [
+    "rings",
+    categories.filter(({ handle }) => handle === "semi-precious-gemstones"),
+  ],
   [
     "bracelets",
     [{ href: "/search/cuff-bracelets", title: "Cuff Bracelets" }, budgetLink],

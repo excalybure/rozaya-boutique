@@ -4,6 +4,7 @@ import { ProductDescription } from "components/product/product-description";
 import { SpecTable } from "components/product/spec-table";
 import { HIDDEN_PRODUCT_TAG } from "lib/constants";
 import { getProductCondition } from "lib/merchant/feed";
+import { productBreadcrumbs } from "lib/product-breadcrumbs";
 import { getCanonicalUrl, getProductMetadataTitle } from "lib/seo";
 import { getProduct, getProductRecommendations } from "lib/shopify";
 import type { Image } from "lib/shopify/types";
@@ -71,6 +72,23 @@ export default async function ProductPage(props: {
   if (!product) return notFound();
 
   const condition = getProductCondition(product.tags);
+  const crumbs = product.tags.includes(HIDDEN_PRODUCT_TAG)
+    ? []
+    : productBreadcrumbs(product.collections?.nodes ?? []);
+  const trail = [
+    ...crumbs,
+    { name: product.title, href: `/product/${product.handle}` },
+  ];
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map(({ name, href }, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name,
+      item: getCanonicalUrl(href),
+    })),
+  };
   const variant = product.variants.length === 1 ? product.variants[0] : null;
   const availability =
     (variant?.availableForSale ?? product.availableForSale)
@@ -110,6 +128,46 @@ export default async function ProductPage(props: {
         }}
       />
       <div className="mx-auto max-w-(--breakpoint-2xl) px-4">
+        {crumbs.length > 0 && (
+          <nav aria-label="Breadcrumb" className="mb-2 text-sm text-burgundy">
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify(breadcrumbJsonLd).replace(
+                  /</g,
+                  "\\u003c",
+                ),
+              }}
+            />
+            <ol className="flex flex-wrap items-center gap-x-2 sm:gap-x-3">
+              {crumbs.map(({ href, name }, index) => (
+                <li key={href} className="flex items-center gap-2 sm:gap-3">
+                  {index > 0 && (
+                    <span aria-hidden="true" className="text-gold-dark">
+                      ›
+                    </span>
+                  )}
+                  <Link
+                    href={href}
+                    prefetch={false}
+                    className={`py-3 hover:underline ${index === crumbs.length - 1 ? "font-semibold" : ""}`}
+                  >
+                    {name}
+                  </Link>
+                </li>
+              ))}
+              <li
+                aria-current="page"
+                className="hidden min-w-0 flex-1 items-center gap-3 text-charcoal/75 lg:flex"
+              >
+                <span aria-hidden="true" className="text-gold-dark">
+                  ›
+                </span>
+                <span className="truncate">{product.title}</span>
+              </li>
+            </ol>
+          </nav>
+        )}
         <div className="flex flex-col border border-burgundy/10 bg-cream px-6 py-8 sm:px-8 md:py-12 lg:flex-row lg:gap-14">
           <div className="h-full w-full basis-full lg:basis-4/6">
             <Suspense

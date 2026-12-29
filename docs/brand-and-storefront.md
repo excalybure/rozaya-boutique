@@ -87,12 +87,20 @@ with images.
 | `/search/jewelry-sets`                                                                        | Jewelry Sets            | Uses `jewelry-sets` collection if published to Headless; otherwise filters `all-jewelry` by Shopify taxonomy ID `aa-6-7` (**Jewelry Sets**)                          |
 | `/search/diamond`, `/search/gold-jewelry`                                                     | _(Retired)_             | Redirect to Shop all                                                                                                                                                 |
 
-Necklaces, Earrings, Bracelets and Under $100 use storefront SEO defaults in
-`app/search/[collection]/page.tsx`. Shopify SEO fields take precedence, and a
+Product breadcrumbs and `BreadcrumbList` share one path based on published
+Shopify memberships (`lib/product-breadcrumbs.ts`). Both parent and style must
+match. Heart necklaces precede pendant necklaces; hoops precede drops. Without
+a matching style use a core category or All Jewelry if present. Hidden products
+and products with no matching path omit both. Below desktop width the trail
+ends visually at the collection, leaving the product name to the heading.
+
+Rings, Necklaces, Earrings, Bracelets and Under $100 use storefront SEO defaults
+in `app/search/[collection]/page.tsx`. Shopify SEO fields take precedence, and a
 Shopify collection description overrides the default introduction and fallback
-meta description. The four pages link between the price and category collections
-on populated first pages without product filters. Category links from Under $100
-open the full collections, not price-filtered results.
+meta description. Necklaces, Earrings, Bracelets and Under $100 link between the
+price and category collections on populated first pages without product filters;
+Rings links to Semi-Precious Gemstones and Bracelets. Category links from Under
+$100 open the full collections, not price-filtered results.
 
 ## 5. Storefront UI & Engineering Conventions
 
