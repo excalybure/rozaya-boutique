@@ -8,6 +8,7 @@ import Price from "components/price";
 import { ReturnPolicyNotice } from "components/return-policy-notice";
 import { ShopifyImage } from "components/shopify-image";
 import { DEFAULT_OPTION } from "lib/constants";
+import { getCheckoutEvent, trackEvent } from "lib/privacy/google-analytics";
 import { createUrl } from "lib/utils";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -218,6 +219,9 @@ export default function CartModal() {
                   </div>
                   <form
                     action={redirectToCheckout}
+                    onSubmit={() =>
+                      trackEvent("begin_checkout", getCheckoutEvent(cart.lines))
+                    }
                     className="shrink-0 space-y-3"
                   >
                     <ReturnPolicyNotice onNavigate={closeCart} />

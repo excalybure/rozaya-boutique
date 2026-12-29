@@ -78,6 +78,23 @@ per week is enough).
 Ignore overlaps: platform "link clicks" and GA4 sessions will not match
 (in-app browsers, consent declines, bot filtering).
 
+## Shopping events
+
+| GA4 event        | Sent when                                                       |
+| ---------------- | --------------------------------------------------------------- |
+| `view_item`      | A product page opens, including sold pieces                     |
+| `add_to_cart`    | Shopify accepts a piece from the product page's Add To Cart     |
+| `begin_checkout` | The shopper selects **Proceed to Checkout**                     |
+| `generate_lead`  | An email signup is accepted; `lead_source` is the form location |
+
+- Item IDs match the Merchant Center feed (`shopify_<variant ID>`).
+- Quantity changes and removals inside the cart are not reported.
+- `generate_lead` can include someone who was already subscribed. Use Shopify
+  Customers for the subscriber count.
+- Completed purchases happen on Shopify's checkout and are not reported here.
+- After the events first appear, mark `add_to_cart`, `begin_checkout` and
+  `generate_lead` as key events in GA4 Admin.
+
 ## Local GA4 report
 
 From PowerShell at the repository root, report the top 100 source, medium, and

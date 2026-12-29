@@ -1,6 +1,7 @@
 "use client";
 
 import clsx from "clsx";
+import { trackEvent } from "lib/privacy/google-analytics";
 import {
   COLLECTOR_OFFER,
   COLLECTOR_STORAGE_KEY,
@@ -242,6 +243,7 @@ export function CollectorSignupForm({
         message: payload.message || COLLECTOR_OFFER.successMessage,
       });
       markCollectorSubscribed(source);
+      trackEvent("generate_lead", { lead_source: source });
       onSubscribed?.();
     } catch {
       setStatus({
