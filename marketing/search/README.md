@@ -106,7 +106,26 @@ location or service area that is not accurate.
 ## Bing
 
 - Bing Webmaster Tools is already set up from Search Console.
-- Optional later: import the Merchant Center feed into Microsoft Merchant Center.
+- Microsoft Merchant Center downloads `/feeds/bing.xml` daily. This is separate
+  from organic indexing and the IndexNow job below.
+
+### IndexNow (Node 22.18+, single persistent runner)
+
+`node scripts/indexnow.mjs` previews changes without writing or submitting.
+After owner approval, deploy the public ownership proof `/indexnow.txt` and
+run `node scripts/indexnow.mjs baseline` once. This records the current catalog
+in `.indexnow/catalog.json` without notifying search engines about old inventory.
+Do not put credentials in the public proof file.
+
+After approval to activate submissions, use a single hourly scheduled task on
+a persistent machine with dependencies installed. Run `node scripts/indexnow.mjs send`
+from the repository root, log stdout/stderr, and disable overlapping instances.
+Deploying the storefront alone does not schedule this job. It compares product
+and collection URLs and sitemap lastmod timestamps, not page contents; changes
+without a timestamp change need separate review. Removed URLs are included.
+HTTP 200/202 means received, not indexed. Failures retain the previous snapshot
+for retry on the next run. Investigate large removal warnings against inventory
+and sitemap health before resetting any baseline.
 
 ## Listing Quality That Supports Search
 

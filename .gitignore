@@ -32,6 +32,7 @@ yarn-error.log*
 /shopify-admin-reports/
 
 # Local catalog audits and SEO previews
+/.indexnow/
 /primary-color-proposals.csv
 /google-listing-audit.csv
 /google-feed-preview.csv
