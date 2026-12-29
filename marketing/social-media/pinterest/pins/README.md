@@ -4,7 +4,7 @@
 
 **Scope:** Consolidates the available Batch 2 pin records, Batch 3 candidate/queue records, and the Pin 001 pilot brief. This is a migration of local records, not a fresh export or audit of the Pinterest account; older account pins absent from those sources are not represented here.
 
-**Last consolidated:** 2026-12-18. Treat product price, inventory, and copy as dated snapshots—not live Shopify data. Recheck the current listing before publishing or reposting.
+**Last consolidated:** 2026-12-28. Treat product price, inventory, and copy as dated snapshots—not live Shopify data. Recheck the current listing before publishing or reposting.
 
 ## How to maintain this ledger
 
@@ -21,20 +21,22 @@
 | ------------------ | -------: | ----------: | ------------------------------------------------------------------------------------------------------- |
 | Pin 001 pilot      |        1 |           1 | Draft brief; not posted                                                                                 |
 | Batch 2 board-fill |       40 |         120 | Footer experiment reported complete for entries 1–40; some IDs and one initial status remain incomplete |
-| Batch 3 candidates |       57 |         171 | 142 published with IDs; 29 prepared/unpublished                                                         |
+| Batch 3 candidates |       57 |         171 | 147 published with IDs; 24 prepared/unpublished; 5 of 29 authorized variants published 2026-12-28       |
 
-Batch 3’s source queue marked `verified: false` for all 171 rows. That flag did not capture later public read-backs, so known read-backs are recorded below; for other pins, a read-back is not recorded here.
+The former Batch 3 source queue marked `verified: false` for all 171 rows. That file was retired during migration; the ledger is the sole tracker. On 2026-12-18, the owner authorized all 29 unpublished variants after preflight. Pinterest's same-day limit response said “Try again tomorrow”; no retry was attempted that day. On 2026-12-28, all ten product pages were rechecked as `InStock` at prepared prices, all 29 image references were present, and the saved #48 footer draft was read back. Five variants have since published successfully without another limit warning; 24 remain.
 
 ## Change log
 
-| Date       | Product / pin                     | Change and evidence                                                                                                                                                                                                                        |
-| ---------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-12-17 | Batch 2                           | Final progress note reports the footer experiment posted for entries 1–40. Entry 4’s link/image version mismatch was corrected; see its per-entry history below.                                                                           |
-| 2026-12-18 | Batch 3 #8                        | Corrected “enamel” to **black onyx** across the pin copy/assets and published all three variants. Public HTML checks passed for link, description, board, and alt text; the price-footer screenshot showed $281 and “Black onyx necklace.” |
-| 2026-12-18 | Batch 3 #47, footer-price         | Published to Vintage & Collectible Earrings with topic `Silver Jewelry`; ID `1044553707346999475`. Public HTML checks passed for link, description, board, and alt text.                                                                   |
-| 2026-12-18 | Batch 3 #48, no-footer            | Published to Vintage & Collectible Necklaces with topic `Necklace`; ID `1044553707346999516`. Corrected the existing pin’s alt-text hyphen to an em dash; final public read-back confirmed the exact text.                                 |
-| 2026-12-18 | Batch 3 #48, footer               | Publish was blocked by Pinterest’s daily limit. The Store draft action left a draft card visible, but its fields were not reread. No live pin ID; do not retry based on the earlier request to publish.                                    |
-| 2026-12-18 | Batch 3 #48, footer-price; #49–57 | Not published. The footer-price row is marked draft in the local queue but no separate Pinterest draft was confirmed; #49–57 were left unpublished when publishing stopped.                                                                |
+| Date       | Product / pin                                                           | Change and evidence                                                                                                                                                                                                                                                                                                                          |
+| ---------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-17 | Batch 2                                                                 | Final progress note reports the footer experiment posted for entries 1–40. Entry 4’s link/image version mismatch was corrected; see its per-entry history below.                                                                                                                                                                             |
+| 2026-12-18 | Batch 3 #8                                                              | Corrected “enamel” to **black onyx** across the pin copy/assets and published all three variants. Public HTML checks passed for link, description, board, and alt text; the price-footer screenshot showed $281 and “Black onyx necklace.”                                                                                                   |
+| 2026-12-18 | Batch 3 #47, footer-price                                               | Published to Vintage & Collectible Earrings with topic `Silver Jewelry`; ID `1044553707346999475`. Public HTML checks passed for link, description, board, and alt text.                                                                                                                                                                     |
+| 2026-12-18 | Batch 3 #48, no-footer                                                  | Published to Vintage & Collectible Necklaces with topic `Necklace`; ID `1044553707346999516`. Corrected the existing pin’s alt-text hyphen to an em dash; final public read-back confirmed the exact text.                                                                                                                                   |
+| 2026-12-18 | Batch 3 #48, footer                                                     | Publish was blocked by Pinterest’s daily limit. The Store draft action left a draft card visible; its fields were not reread at the initial stop. A later draft read-back is recorded below. No live pin ID.                                                                                                                                 |
+| 2026-12-18 | Batch 3 #48, footer-price; #49–57                                       | Not published at the initial stop. The former source queue marked #48 footer-price as draft, but no separate Pinterest draft was confirmed; #49–57 were prepared locally. The owner later authorized all 29 variants, pending the limit reset.                                                                                               |
+| 2026-12-18 | Batch 3 #48–57 preflight                                                | All ten product pages returned HTTP 200 with JSON-LD `InStock`; current prices matched the prepared assets, and all 29 unpublished image files exist. The #48 footer draft fields were read back, but its topic label was not exposed. Pinterest’s latest same-day limit response said “Try again tomorrow”; no publish retry was attempted. |
+| 2026-12-28 | Batch 3 #48 footer, #48 footer-price, #49 no-footer/footer/footer-price | Refreshed all ten listings and read back the #48 footer draft; published five variants successfully. Pin IDs and page read-backs are recorded under each variant. No limit warning recurred.                                                                                                                                                 |
 
 ## Pin 001 — Pilot draft
 
@@ -1829,9 +1831,9 @@ https://rozaya-boutique.com/product/genuine-aquamarine-gold-plated-bezel-faceted
 
 ## Batch 3 — Listings over $200
 
-Candidate snapshot collected 2026-12-17 from the public sitemap and product structured data; the listings were `InStock` when collected. Candidate prices below are snapshots, not current prices. The earlier product refresh recorded #47–57 in stock at queued prices at approximately 06:59 UTC; recheck stock and price before posting.
+Candidate snapshot collected 2026-12-17 from the public sitemap and product structured data; the listings were `InStock` when collected. Candidate prices below are snapshots, not current prices. The earlier product refresh recorded #47–57 in stock at candidate prices at approximately 06:59 UTC; recheck stock and price before posting.
 
-**Queue totals at consolidation:** 57 products, 171 version records, 142 published IDs, 29 locally marked drafts. Each product has three image variants: no footer, footer, and footer with price.
+**Batch 3 records at consolidation:** 57 products and 171 version records: 142 published with IDs, 1 Pinterest draft card observed, and 28 prepared/unpublished. The former queue file is retired; the ledger is the sole tracker. Each product has three image variants: no footer, footer, and footer with price.
 
 ### 1. Tiffany & Co Sterling Silver 925 Return to Tiffany Heart Tag Bracelet 34.5 grams
 
@@ -3877,25 +3879,27 @@ Candidate snapshot collected 2026-12-17 from the public sitemap and product stru
 - **Destination URL:** <https://rozaya-boutique.com/product/designer-signed-925-sterling-silver-diamond-pave-oval-link-necklace-16-inch?utm_source=pinterest&utm_medium=social&utm_campaign=necklaces&utm_content=pin-oval-links-sterling-silver-necklace-no-footer>
 - **Public read-back:** After correcting the existing pin’s alt-text dash to an em dash, public HTML confirmed the exact alt text; link, description, and board checks passed.
 
-#### Footer — Pinterest draft saved (card observed; fields not reread)
+#### Footer — Published — 2026-12-28
 
-- **Pinterest ID:** Not published
+- **Pinterest ID:** [`1044553707347303910`](https://www.pinterest.com/pin/1044553707347303910/)
 - **Image:** [oval-links-sterling-silver-necklace-footer.png](oval-links-sterling-silver-necklace-footer.png)
 - **Alt text:** Oval Links — Sterling silver necklace. Rozaya Boutique footer.
 - **Suggested topic:** `Necklace`
-- **Topics at publish:** Not applicable; not published
+- **Topics at publish:** `Necklace`
 - **Destination URL:** <https://rozaya-boutique.com/product/designer-signed-925-sterling-silver-diamond-pave-oval-link-necklace-16-inch?utm_source=pinterest&utm_medium=social&utm_campaign=necklaces&utm_content=pin-oval-links-sterling-silver-necklace-footer>
-- **Public read-back:** Not published. The Store draft action left a Pinterest draft card visible, but its fields were not reopened and reread.
+- **Pre-publish read-back:** Title, description, board, topic, destination, and alt text matched this record. The sidebar showed 20 days until expiration.
+- **Public read-back:** Pin page confirmed title, board, and destination.
 
-#### Footer with price — Prepared / unpublished (Pinterest draft not confirmed)
+#### Footer with price — Published — 2026-12-28
 
-- **Pinterest ID:** Not published
+- **Pinterest ID:** [`1044553707347303955`](https://www.pinterest.com/pin/1044553707347303955/)
 - **Image:** [oval-links-sterling-silver-necklace-footer-price.png](oval-links-sterling-silver-necklace-footer-price.png)
 - **Alt text:** Oval Links — Sterling silver necklace. Rozaya Boutique footer showing $225.
 - **Suggested topic:** `Necklace`
-- **Topics at publish:** Not applicable; not published
+- **Topics at publish:** `Necklace`
 - **Destination URL:** <https://rozaya-boutique.com/product/designer-signed-925-sterling-silver-diamond-pave-oval-link-necklace-16-inch?utm_source=pinterest&utm_medium=social&utm_campaign=necklaces&utm_content=pin-oval-links-sterling-silver-necklace-footer-price>
-- **Public read-back:** Not published. The local queue says draft; a separate Pinterest draft was not confirmed.
+- **Pre-publish read-back:** Title, description, board, topic, destination, and alt text matched this record; the image showed $225 and “One only.”
+- **Public read-back:** Pin page confirmed title, board, and destination.
 
 ### 49. GONA Paris 14k Gold Plated Diamonds 925 Sterling Silver Charm Bracelet 11 Charms
 
@@ -3910,35 +3914,36 @@ Candidate snapshot collected 2026-12-17 from the public sitemap and product stru
 
 - **Board:** Vintage & Collectible Bracelets
 
-#### No footer — Prepared / unpublished (Pinterest draft not confirmed)
+#### No footer — Published — 2026-12-28
 
-- **Pinterest ID:** Not published
+- **Pinterest ID:** [`1044553707347303993`](https://www.pinterest.com/pin/1044553707347303993/)
 - **Image:** [eleven-charms-gona-paris-bracelet-no-footer.png](eleven-charms-gona-paris-bracelet-no-footer.png)
 - **Alt text:** Eleven Charms — GONA Paris bracelet.
 - **Suggested topic:** `Bracelet`
-- **Topics at publish:** Not applicable; not published
+- **Topics at publish:** `Bracelet`
 - **Destination URL:** <https://rozaya-boutique.com/product/gona-paris-14k-gold-plated-diamonds-925-sterling-silver-charm-bracelet-11-charms?utm_source=pinterest&utm_medium=social&utm_campaign=bracelets&utm_content=pin-eleven-charms-gona-paris-bracelet-no-footer>
-- **Public read-back:** Not published. Prepared locally; no Pinterest draft confirmation is recorded.
+- **Public read-back:** Pin page confirmed title, board, and destination; the image and draft fields were checked before publication.
 
-#### Footer — Prepared / unpublished (Pinterest draft not confirmed)
+#### Footer — Published — 2026-12-28
 
-- **Pinterest ID:** Not published
+- **Pinterest ID:** [`1044553707347304025`](https://www.pinterest.com/pin/1044553707347304025/)
 - **Image:** [eleven-charms-gona-paris-bracelet-footer.png](eleven-charms-gona-paris-bracelet-footer.png)
 - **Alt text:** Eleven Charms — GONA Paris bracelet. Rozaya Boutique footer.
 - **Suggested topic:** `Bracelet`
-- **Topics at publish:** Not applicable; not published
+- **Topics at publish:** `Bracelet`
 - **Destination URL:** <https://rozaya-boutique.com/product/gona-paris-14k-gold-plated-diamonds-925-sterling-silver-charm-bracelet-11-charms?utm_source=pinterest&utm_medium=social&utm_campaign=bracelets&utm_content=pin-eleven-charms-gona-paris-bracelet-footer>
-- **Public read-back:** Not published. Prepared locally; no Pinterest draft confirmation is recorded.
+- **Public read-back:** Pin page confirmed title, board, and destination; title, description, topic, destination, and alt text were checked before publication.
 
-#### Footer with price — Prepared / unpublished (Pinterest draft not confirmed)
+#### Footer with price — Published — 2026-12-28
 
-- **Pinterest ID:** Not published
+- **Pinterest ID:** [`1044553707347304069`](https://www.pinterest.com/pin/1044553707347304069/)
 - **Image:** [eleven-charms-gona-paris-bracelet-footer-price.png](eleven-charms-gona-paris-bracelet-footer-price.png)
 - **Alt text:** Eleven Charms — GONA Paris bracelet. Rozaya Boutique footer showing $225.
 - **Suggested topic:** `Bracelet`
-- **Topics at publish:** Not applicable; not published
+- **Topics at publish:** `Bracelet`
 - **Destination URL:** <https://rozaya-boutique.com/product/gona-paris-14k-gold-plated-diamonds-925-sterling-silver-charm-bracelet-11-charms?utm_source=pinterest&utm_medium=social&utm_campaign=bracelets&utm_content=pin-eleven-charms-gona-paris-bracelet-footer-price>
-- **Public read-back:** Not published. Prepared locally; no Pinterest draft confirmation is recorded.
+- **Pre-publish read-back:** Title, description, board, topic, destination, and alt text matched this record.
+- **Public read-back:** Pin page confirmed title, board, and destination.
 
 ### 50. Michael Dawkins Sterling Silver 14K Gold Smoky Quartz Stud Earrings
 
@@ -4288,5 +4293,5 @@ Candidate snapshot collected 2026-12-17 from the public sitemap and product stru
 
 - The Batch 2 image filenames and full pin copy remain linked as local assets in the per-entry records above.
 - Batch 3’s review sheet is [`batch-3-review.jpg`](batch-3-review.jpg).
-- A published status is carried forward from the local queue’s full pin ID; it does not mean every one of the 142 pins received a public read-back in this workflow.
-- The 29 unpublished Batch 3 variants are #48 footer, #48 footer-price, and all three variants for #49–57. The only Pinterest draft card directly observed among them was #48 footer.
+- The 142 previously published statuses were carried forward from full pin IDs in the former local queue; this does not mean each received a public read-back in this workflow.
+- The 24 remaining unpublished Batch 3 variants are all three variants for #50–57. The owner authorized publication after the 2026-12-18 preflight. Five variants were published on 2026-12-28 after refreshed listing/draft checks, with no repeat limit warning. The only Pinterest draft card directly observed in the original group was #48 footer, which has since been published.

@@ -6,15 +6,37 @@ website.
 
 ## Setup
 
-- [ ] Create a **business** account.
-- [ ] **Claim `rozaya-boutique.com`** (Pinterest settings → Claimed accounts).
-      This needs a site verification step, and any change to the storefront for
-      it needs owner approval.
-- [ ] Complete the profile: logo, display name with a keyword (for example
-      "Rozaya Boutique | Vintage & Fine Jewelry"), bio, website.
-- [ ] Do **not** install the Pinterest tag.
-- [ ] Consider Pinterest's catalog feature later; the Merchant Center feed may
-      be reusable, but that is a separate decision.
+- [x] Create a **business** account. Pinterest settings show the business type
+      as online retail or marketplace.
+- [x] **Claim `rozaya-boutique.com`.** Pinterest Settings → Link to Pinterest
+      lists the domain with an **Unclaim** control; the live homepage also serves
+      the Pinterest verification meta tag.
+- [x] Set the profile picture, display name, bio, and website. The current name
+      is `Rozaya Boutique`; it does not include a jewelry keyword, although the
+      bio mentions vintage and estate jewelry.
+- **Pinterest tag:** No tag script was found in the storefront code or in the
+  live Vercel homepage, product page, or Shopify storefront page checked on
+  2026-12-18. Pinterest settings show the Shopify integration connected, which
+  can install the tag; its status on Shopify-managed surfaces is not confirmed.
+  Do not enable or remove it without owner approval and a privacy review.
+- **Pinterest catalog:** An optional, separate decision. The Shopify integration
+  is connected, but whether a catalog is linked has not been verified.
+
+## Progress
+
+- **Pin ledger:** The available Pin 001, Batch 2, and Batch 3 records are
+  consolidated in the [Pinterest Pin Ledger](pins/README.md).
+- **Published:** The ledger records 147 of 171 Batch 3 variants with Pinterest
+  IDs. On 2026-12-18, five variants were published: all three for Batch 3 #8,
+  #47 footer-price, and #48 no-footer. Five more variants for #48 and #49 were
+  published on 2026-12-28. See the ledger for IDs and read-back details.
+- **Authorized Batch 3 posting:** The former Batch 3 queue file was retired;
+  the ledger is the source of truth. The owner authorized all 29 variants after
+  a 2026-12-18 preflight. On 2026-12-28, all ten product pages were rechecked
+  with `InStock` status and prices matching the prepared assets, and the saved
+  #48 footer draft was read back. Five variants published without another limit
+  warning; 24 remain. The ongoing weekly cadence remains paused. See the ledger
+  for details.
 
 ## Boards
 

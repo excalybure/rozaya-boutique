@@ -28,19 +28,27 @@ Most of this is already done; confirm it before sending traffic.
 Pinterest first because it behaves like a search engine, links directly to the
 site, and keeps sending traffic after the pin is posted.
 
-- [ ] Create a Pinterest business account, claim `rozaya-boutique.com`
-      (see [pinterest/](social-media/pinterest/README.md)).
+- [x] Create a Pinterest business account and claim `rozaya-boutique.com`;
+      verified in [Pinterest setup](social-media/pinterest/README.md).
 - [ ] Create boards that match the collections.
-- [ ] Build the first batch of 20 to 30 pins from the launch set; schedule about
-      5 to 10 per week.
+- [x] Publish the initial Pinterest pin batch of 20–30 pins. The ledger records
+      147 of 171 Batch 3 variants with Pinterest IDs, beyond that target; this
+      is a record count, not a fresh account-wide live audit. See the
+      [Pinterest Pin Ledger](social-media/pinterest/pins/README.md).
+- [ ] Ongoing cadence of 5–10 new pins per week remains paused. Five of the
+      one-time authorized Batch 3 group of 29 variants were published on
+      2026-12-28; 24 remain. See the
+      [Pinterest Pin Ledger](social-media/pinterest/pins/README.md).
 - [ ] Set up the content engine: a folder of product photos per piece, a caption
       template, and a first test of photo-to-video in Zeely or CapCut
       ([content/](content/README.md)).
 - [ ] Create the Instagram and Facebook profiles. Revive the Facebook Page with
       a first post and a complete About section.
 
-**Exit check:** 20+ pins live, every pin link tagged, first Pinterest sessions
-visible in GA4.
+**Exit check:** The 20+ pin milestone is documented by ledger IDs, but this is
+not a fresh live audit. Batch 3 destinations are UTM-tagged; a full audit of
+older account pins is not recorded. Pinterest-attributed GA4 sessions remain
+unverified, so the measurement part of this check is still open.
 
 ## Phase 2: Short Video on All Channels (weeks 3 to 8)
 
