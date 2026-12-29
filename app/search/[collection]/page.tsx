@@ -286,6 +286,8 @@ export async function generateMetadata(
   const { collection, description, title, pathname, unavailable } =
     await getCategory(params.collection);
   const seo = collectionSeo.get(params.collection);
+  const savedTitle = collection?.seo?.title?.trim();
+  const customTitle = savedTitle !== title ? savedTitle : undefined;
   const canonicalPage =
     getCatalogSort(searchParams.sort).slug ||
     getProductFilters(searchParams).length
@@ -293,7 +295,7 @@ export async function generateMetadata(
       : getCatalogPage(searchParams.page);
 
   return {
-    title: catalogTitle(collection?.seo?.title || seo?.title || title),
+    title: catalogTitle(customTitle || seo?.title || title),
     ...(unavailable && { robots: { index: false } }),
     alternates: {
       canonical: getCatalogCanonicalUrl(pathname, canonicalPage),
