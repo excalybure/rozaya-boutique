@@ -44,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         path: `/${encodeURIComponent(page.handle)}`,
         lastModified: page.updatedAt,
       }))
-      .filter(({ path }) => !localPaths.includes(path))
+      .filter(({ path }) => path !== "/contact" && !localPaths.includes(path))
       .map(({ path, lastModified }) => ({
         url: getCanonicalUrl(path),
         lastModified,

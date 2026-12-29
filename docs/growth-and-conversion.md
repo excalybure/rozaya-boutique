@@ -70,8 +70,11 @@ attract new customers and convert visits into sales.
   from `www` and `rozayaboutique.com` aliases (`lib/seo.ts`, `next.config.ts`).
 - Full-catalog pagination (30 products/page) and full-catalog `sitemap.xml`
   (removed the earlier 100-product Storefront API cutoff).
-- Deduplicated browser `<title>` tags (`lib/seo.ts` strips trailing `- Rozaya
-Boutique` before layout appends `· Rozaya Boutique`).
+- Product metadata strips saved shop suffixes. Product and collection titles
+  use `· Rozaya Boutique` only when the result fits within 70 characters;
+  longer titles retain all listing details. Merchant feed titles are separate.
+- `/contact` redirects permanently to the existing `/policies/contact-information`
+  form and is omitted from the sitemap.
 - Single-variant Schema.org `Offer` JSON-LD on product pages (`app/product/[handle]/page.tsx`) matching the Merchant Center feed's canonical URL, price,
   currency, availability, and condition.
 - Feed condition mapping (`lib/merchant/feed.ts`): pre-owned grades

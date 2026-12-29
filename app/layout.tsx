@@ -4,6 +4,7 @@ import { Navbar } from "components/layout/navbar";
 import PrivacyProvider from "components/privacy/provider";
 import { CollectorSlideIn } from "components/subscribers/collector-slide-in";
 import { getPrivacyConfig } from "lib/privacy/config";
+import { TITLE_SUFFIX } from "lib/seo";
 import { getCart } from "lib/shopify";
 import { getSubscriberUiConfig } from "lib/subscribers/config";
 import { baseUrl } from "lib/utils";
@@ -39,7 +40,7 @@ export const metadata = {
   metadataBase: new URL(baseUrl),
   title: {
     default: "Rozaya Boutique · Fine, Vintage & Collectible Jewelry",
-    template: `%s · Rozaya Boutique`,
+    template: `%s${TITLE_SUFFIX}`,
   },
   description:
     "A curated collection of fine, vintage, and collectible jewelry. Every piece hand-selected for craftsmanship, history, and enduring beauty.",

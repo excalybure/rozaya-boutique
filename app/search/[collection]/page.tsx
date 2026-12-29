@@ -16,7 +16,7 @@ import {
   type CatalogSearchParams,
 } from "lib/catalog-pagination";
 import { getCatalogSort } from "lib/constants";
-import { getCatalogCanonicalUrl } from "lib/seo";
+import { catalogTitle, getCatalogCanonicalUrl } from "lib/seo";
 import {
   getCollection,
   getCollectionProductsWithFilters,
@@ -135,6 +135,15 @@ const collectionIntros = new Map([
 ]);
 
 const collectionSeo = new Map([
+  ["art-deco", { title: "Art Deco Jewelry | Pendants & Earrings" }],
+  [
+    "hoop-earrings",
+    { title: "Hoop Earrings | Sterling Silver & 14K Gold Styles" },
+  ],
+  [
+    "heart-necklaces-and-pendants",
+    { title: "Heart Necklaces & Pendants | Silver & Gemstones" },
+  ],
   [
     "rings",
     {
@@ -146,7 +155,7 @@ const collectionSeo = new Map([
   [
     "necklaces",
     {
-      title: "Necklaces | Vintage, Sterling Silver, 14K Gold & Pearl",
+      title: "Necklaces | Sterling Silver, 14K Gold & Pearl",
       description:
         "Shop pre-owned necklaces in sterling silver, 14K gold, pearl and gemstone beads. Compare lengths, pendant sizes and hallmarks.",
     },
@@ -284,7 +293,7 @@ export async function generateMetadata(
       : getCatalogPage(searchParams.page);
 
   return {
-    title: collection?.seo?.title || seo?.title || title,
+    title: catalogTitle(collection?.seo?.title || seo?.title || title),
     ...(unavailable && { robots: { index: false } }),
     alternates: {
       canonical: getCatalogCanonicalUrl(pathname, canonicalPage),

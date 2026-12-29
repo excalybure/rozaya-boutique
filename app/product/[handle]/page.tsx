@@ -5,7 +5,11 @@ import { SpecTable } from "components/product/spec-table";
 import { HIDDEN_PRODUCT_TAG } from "lib/constants";
 import { getProductCondition } from "lib/merchant/feed";
 import { productBreadcrumbs } from "lib/product-breadcrumbs";
-import { getCanonicalUrl, getProductMetadataTitle } from "lib/seo";
+import {
+  catalogTitle,
+  getCanonicalUrl,
+  getProductMetadataTitle,
+} from "lib/seo";
 import { getProduct, getProductRecommendations } from "lib/shopify";
 import type { Image } from "lib/shopify/types";
 import type { Metadata } from "next";
@@ -36,7 +40,9 @@ export async function generateMetadata(props: {
   const canonical = getProductCanonicalUrl(product.handle);
 
   return {
-    title: getProductMetadataTitle(product.title, product.seo.title),
+    title: catalogTitle(
+      getProductMetadataTitle(product.title, product.seo.title),
+    ),
     description: product.seo.description || product.description,
     alternates: { canonical },
     robots: {

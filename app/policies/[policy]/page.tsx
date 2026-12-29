@@ -31,6 +31,10 @@ export async function generateMetadata({
     savedPolicy?.body.trim() && !isReviewDraft(savedPolicy.body);
   return {
     title: policyPages[policy].title,
+    ...(policy === "contact-information" && {
+      description:
+        "Contact Rozaya Boutique with questions about a jewelry piece, measurements, shipping or an order. Send a message using our contact form.",
+    }),
     alternates: { canonical: getCanonicalUrl(`/policies/${policy}`) },
     ...(!available && { robots: { index: false, follow: true } }),
   };

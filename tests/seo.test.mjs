@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { productBreadcrumbs } from "../lib/product-breadcrumbs.ts";
 import {
+  catalogTitle,
   getCanonicalRedirects,
   getCanonicalUrl,
   getProductMetadataTitle,
@@ -58,6 +59,15 @@ test("product metadata removes the shop suffix before the layout adds it", () =>
     getProductMetadataTitle("Silver ring", "Unbranded SEO title"),
     "Unbranded SEO title",
   );
+});
+
+test("catalog titles use the layout through 70 characters and never truncate details", () => {
+  const fits = "A".repeat(48) + " 925";
+  assert.equal(catalogTitle(fits), fits);
+  for (const title of [fits + "K", fits + " Sterling Silver & 14K Gold"]) {
+    const clean = getProductMetadataTitle(title + " - Rozaya Boutique");
+    assert.deepEqual(catalogTitle(clean), { absolute: title });
+  }
 });
 
 test("product metadata falls back to the listing title when SEO has no title", () => {

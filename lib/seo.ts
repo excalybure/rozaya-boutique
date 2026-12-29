@@ -1,4 +1,10 @@
 export const CANONICAL_ORIGIN = "https://rozaya-boutique.com";
+export const TITLE_SUFFIX = " · Rozaya Boutique";
+
+export function catalogTitle(title: string) {
+  // Bypass the layout template only when branding would crowd out details.
+  return (title + TITLE_SUFFIX).length > 70 ? { absolute: title } : title;
+}
 
 const REDIRECT_HOSTS = [
   "www.rozaya-boutique.com",
@@ -12,7 +18,7 @@ export function getProductMetadataTitle(
   productTitle: string,
   seoTitle?: string | null,
 ): string {
-  // The root layout adds the shop name, so give it only the product title.
+  // Remove saved branding before deciding whether the layout suffix fits.
   const customTitle = seoTitle?.trim().replace(PRODUCT_TITLE_SHOP_SUFFIX, "");
   return (
     customTitle || productTitle.trim().replace(PRODUCT_TITLE_SHOP_SUFFIX, "")

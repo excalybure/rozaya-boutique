@@ -18,6 +18,11 @@ export default {
     return [
       ...getCanonicalRedirects(),
       {
+        source: "/contact",
+        destination: "/policies/contact-information",
+        permanent: true,
+      },
+      {
         source: `/search/${signedCostumeJewelry.legacyHandle}`,
         destination: signedCostumeJewelry.href,
         permanent: true,
