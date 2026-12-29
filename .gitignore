@@ -8,6 +8,7 @@
 # testing
 /coverage
 .playwright
+/.offers-local/
 
 # next.js
 /.next/

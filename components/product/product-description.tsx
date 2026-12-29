@@ -3,11 +3,13 @@ import Price from "components/price";
 import Prose from "components/prose";
 import { ReturnPolicyNotice } from "components/return-policy-notice";
 import { SoldProductSignup } from "components/subscribers/sold-product-signup";
+import { offerCatalogConfig, offerOrigin } from "lib/offers/config";
 import { getProductCondition } from "lib/merchant/feed";
 import { Product } from "lib/shopify/types";
 import { getSubscriberUiConfig } from "lib/subscribers/config";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ProductOffer } from "./offer";
 import { ProductViewEvent } from "./product-view-event";
 import { SoldBadge } from "./sold-badge";
 import { VariantSelector } from "./variant-selector";
@@ -70,6 +72,15 @@ export function ProductDescription({
       <div className="space-y-3">
         {product.availableForSale ? <ReturnPolicyNotice /> : null}
         <AddToCart product={product} />
+        {product.availableForSale &&
+        offerOrigin() &&
+        offerCatalogConfig()?.shop ? (
+          <ProductOffer
+            variants={product.variants}
+            title={product.title}
+            site={process.env.OFFERS_TURNSTILE_SITE_KEY}
+          />
+        ) : null}
         <Link
           href={{
             pathname: "/policies/contact-information",
