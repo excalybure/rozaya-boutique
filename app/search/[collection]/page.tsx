@@ -190,6 +190,7 @@ const relatedCollections = new Map([
   [allJewelry.handle, "necklaces"],
   ["necklaces", "semi-precious-gemstones"],
   ["pendant-necklaces", "necklaces"],
+  ["clip-on-earrings", "earrings"],
   ["drop-and-dangle-earrings", "earrings"],
   ["cuff-bracelets", "bracelets"],
   ["heart-necklaces-and-pendants", "necklaces"],
@@ -206,6 +207,10 @@ const relatedCollections = new Map([
 
 const budgetLink = { href: under100.href, title: "Jewelry Under $100" };
 const hoopLink = { href: "/search/hoop-earrings", title: "Hoop Earrings" };
+const clipLink = {
+  href: "/search/clip-on-earrings",
+  title: "Clip-On Earrings",
+};
 const heartLink = {
   href: "/search/heart-necklaces-and-pendants",
   title: "Heart Necklaces & Pendants",
@@ -219,10 +224,13 @@ const featuredLinks = new Map([
         href: "/search/drop-and-dangle-earrings",
         title: "Drop & Dangle Earrings",
       },
+      clipLink,
       budgetLink,
     ],
   ],
-  ["drop-and-dangle-earrings", [hoopLink]],
+  ["drop-and-dangle-earrings", [hoopLink, clipLink]],
+  ["hoop-earrings", [clipLink]],
+  ["clip-on-earrings", [hoopLink]],
   [
     "rings",
     categories.filter(({ handle }) => handle === "semi-precious-gemstones"),

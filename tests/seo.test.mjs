@@ -28,6 +28,20 @@ test("product breadcrumbs use one stable verified path regardless of membership 
   ]);
 });
 
+test("clip-on fastening takes priority over shape for verified earrings", () => {
+  const clip = { handle: "clip-on-earrings" };
+  assert.deepEqual(productBreadcrumbs([clip]), []);
+  const trail = productBreadcrumbs([
+    { handle: "hoop-earrings" },
+    { handle: "earrings" },
+    clip,
+  ]);
+  assert.deepEqual(trail.at(-1), {
+    href: "/search/clip-on-earrings",
+    name: "Clip-On Earrings",
+  });
+});
+
 test("unverified parent/style combinations never create links", () => {
   assert.deepEqual(productBreadcrumbs([{ handle: "cuff-bracelets" }]), []);
   assert.deepEqual(

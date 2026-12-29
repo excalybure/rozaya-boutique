@@ -2,6 +2,7 @@
 const paths = [
   ["necklaces", "heart-necklaces-and-pendants"],
   ["necklaces", "pendant-necklaces"],
+  ["earrings", "clip-on-earrings"],
   ["earrings", "hoop-earrings"],
   ["earrings", "drop-and-dangle-earrings"],
   ["bracelets", "cuff-bracelets"],
@@ -22,12 +23,17 @@ export function productBreadcrumbs(collections: { handle: string }[]) {
   return [
     { name: "Home", href: "/" },
     ...path.map((handle) => ({
-      name: handle
-        .split("-")
-        .map((word) =>
-          word === "and" ? "&" : word.charAt(0).toUpperCase() + word.slice(1),
-        )
-        .join(" "),
+      name:
+        handle === "clip-on-earrings"
+          ? "Clip-On Earrings"
+          : handle
+              .split("-")
+              .map((word) =>
+                word === "and"
+                  ? "&"
+                  : word.charAt(0).toUpperCase() + word.slice(1),
+              )
+              .join(" "),
       href: `/search/${handle}`,
     })),
   ];
