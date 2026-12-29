@@ -10,7 +10,7 @@ on:
         default: preview
         options: [preview, baseline]
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 4 * * *"
 
 concurrency:
   group: indexnow-catalog

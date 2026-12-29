@@ -129,7 +129,7 @@ ownership proof, not a place for credentials. No Shopify token or PAT is needed.
    or submits. Neither manual mode can send, even after activation.
 4. Only with separate owner approval, set the repository Actions variable
    `INDEXNOW_ENABLED` to `true`. Scheduled jobs otherwise skip. Runs serialize
-   at minute 17 hourly UTC (best effort), with a five-minute timeout. To pause,
+   daily at 04:17 UTC (best effort), with a five-minute timeout. To pause,
    remove the variable and cancel any active run. Monitor Actions failures and
    check periodically for inactive schedules.
 
