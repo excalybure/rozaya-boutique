@@ -34,7 +34,9 @@ attract new customers and convert visits into sales.
 ### Measurement Blind Spots to Keep in Mind
 
 1. **Checkout gap in GA4:** The storefront GA4 tag covers `rozaya-boutique.com`
-   pages only; it does **not** run on Shopify-hosted checkout. Verify end-to-end
+   pages only, up to
+   [checkout start](../marketing/measurement/README.md#shopping-events); it does
+   **not** run on Shopify-hosted checkout. Verify end-to-end
    purchase conversion tracking on Shopify before funding paid acquisition.
 2. **Internal team traffic:** On low baselines, owner/developer visits skew GA4.
    Use Vercel preview URLs for routine QA and configure a GA4 internal-traffic

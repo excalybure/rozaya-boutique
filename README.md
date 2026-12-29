@@ -288,6 +288,20 @@ Shopify allows analytics. Withdrawing analytics permission reloads the page
 without the tag. No Tag Manager container is needed. After deployment, verify
 a permitted visit in GA4 Realtime.
 
+With the same permission it also sends `view_item`, `add_to_cart` (after Shopify
+accepts the item), `begin_checkout` and `generate_lead` (email signup, with its
+placement only). Events never include an email address, and activity before
+permission is dropped rather than saved for later. See
+[what each event means](marketing/measurement/README.md#shopping-events).
+
+`node --test tests/google-analytics.test.mjs` covers the consent rules. For the
+browser test, run a production build locally, set `ANALYTICS_PLAYWRIGHT_MODULE`
+to an external Playwright `index.mjs` and run
+`node --test tests/google-analytics-browser.test.mjs`. It defaults to
+`http://localhost:3015` (`ANALYTICS_TEST_BASE_URL`); use
+`ANALYTICS_BROWSER_EXECUTABLE` for a specific browser. It sends nothing to
+Google and does not open checkout, but does create unpaid Shopify carts.
+
 The SDK uses Shopify's session-backed headless configuration and the same-origin
 `POST /api/unstable/graphql.json` transport. The proxy targets only the configured
 shop with a separate **server-only** `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` credential.

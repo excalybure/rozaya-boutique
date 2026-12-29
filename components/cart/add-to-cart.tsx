@@ -3,7 +3,8 @@
 import { PlusIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
 import { addItem } from "components/cart/actions";
-import type { Product } from "lib/shopify/types";
+import { getProductEvent, trackEvent } from "lib/privacy/google-analytics";
+import type { Product, ProductVariant } from "lib/shopify/types";
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 import { useCart } from "./cart-context";
@@ -65,7 +66,14 @@ export function AddToCart({ product }: { product: Product }) {
   const { variants, availableForSale } = product;
   const { addCartItem } = useCart();
   const searchParams = useSearchParams();
-  const [message, formAction] = useActionState(addItem, null);
+  const [message, formAction] = useActionState(
+    async (previous: string | null | undefined, variant: ProductVariant) => {
+      const error = await addItem(previous, variant.id);
+      if (!error) trackEvent("add_to_cart", getProductEvent(product, variant));
+      return error;
+    },
+    null,
+  );
 
   const variant =
     variants.length === 1
@@ -87,7 +95,7 @@ export function AddToCart({ product }: { product: Product }) {
         if (!variant?.availableForSale) return;
 
         addCartItem(variant, product);
-        formAction(variant.id);
+        formAction(variant);
       }}
     >
       <SubmitButton isSold={false} hasSelection={Boolean(variant)} />

@@ -8,6 +8,7 @@ import { Product } from "lib/shopify/types";
 import { getSubscriberUiConfig } from "lib/subscribers/config";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ProductViewEvent } from "./product-view-event";
 import { SoldBadge } from "./sold-badge";
 import { VariantSelector } from "./variant-selector";
 
@@ -28,8 +29,13 @@ export function ProductDescription({
   const subscriberUi = !product.availableForSale
     ? getSubscriberUiConfig()
     : null;
+  // The Merchant Center feed also identifies a product by its first variant.
+  const viewedVariant = product.variants[0];
   return (
     <>
+      {viewedVariant ? (
+        <ProductViewEvent title={product.title} variant={viewedVariant} />
+      ) : null}
       <div className="mb-6 flex flex-col border-b border-burgundy/15 pb-6">
         {!product.availableForSale ? (
           <div className="mb-3">

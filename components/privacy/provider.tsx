@@ -18,6 +18,7 @@ type PrivacyContextValue = {
   config: PrivacyConfig | null;
   privacy: CustomerPrivacy | null;
   error: string | null;
+  analyticsReady: boolean;
 };
 const PrivacyContext = createContext<PrivacyContextValue | null>(null);
 
@@ -30,6 +31,7 @@ export default function PrivacyProvider({
 }) {
   const [privacy, setPrivacy] = useState<CustomerPrivacy | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [analyticsReady, setAnalyticsReady] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -60,14 +62,14 @@ export default function PrivacyProvider({
 
   useEffect(() => {
     if (!privacy) return;
-    const sync = () => syncGoogleAnalytics(privacy);
+    const sync = () => setAnalyticsReady(syncGoogleAnalytics(privacy));
     document.addEventListener("visitorConsentCollected", sync);
     sync();
     return () => document.removeEventListener("visitorConsentCollected", sync);
   }, [privacy]);
 
   return (
-    <PrivacyContext.Provider value={{ config, privacy, error }}>
+    <PrivacyContext.Provider value={{ config, privacy, error, analyticsReady }}>
       {children}
     </PrivacyContext.Provider>
   );
