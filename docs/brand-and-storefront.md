@@ -87,6 +87,13 @@ with images.
 | `/search/jewelry-sets`                                                                        | Jewelry Sets            | Uses `jewelry-sets` collection if published to Headless; otherwise filters `all-jewelry` by Shopify taxonomy ID `aa-6-7` (**Jewelry Sets**)                          |
 | `/search/diamond`, `/search/gold-jewelry`                                                     | _(Retired)_             | Redirect to Shop all                                                                                                                                                 |
 
+Product breadcrumbs and `BreadcrumbList` share one path based on published
+Shopify memberships (`lib/product-breadcrumbs.ts`). Both parent and style must
+match. Heart necklaces precede pendant necklaces; hoops precede drops. Without
+a matching style use a core category or All Jewelry if present. Hidden products
+and products with no matching path omit both. Below desktop width the trail
+ends visually at the collection, leaving the product name to the heading.
+
 Necklaces, Earrings, Bracelets and Under $100 use storefront SEO defaults in
 `app/search/[collection]/page.tsx`. Shopify SEO fields take precedence, and a
 Shopify collection description overrides the default introduction and fallback

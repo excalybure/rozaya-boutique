@@ -1,11 +1,42 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { productBreadcrumbs } from "../lib/product-breadcrumbs.ts";
 import {
   getCanonicalRedirects,
   getCanonicalUrl,
   getProductMetadataTitle,
   getSearchCanonicalUrl,
 } from "../lib/seo.ts";
+
+test("product breadcrumbs use one stable verified path regardless of membership order", () => {
+  const memberships = [
+    "all-jewelry",
+    "pendant-necklaces",
+    "necklaces",
+    "heart-necklaces-and-pendants",
+  ].map((handle) => ({ handle }));
+  const trail = productBreadcrumbs(memberships);
+  assert.deepEqual(productBreadcrumbs(memberships.reverse()), trail);
+  assert.deepEqual(trail, [
+    { name: "Home", href: "/" },
+    { name: "Necklaces", href: "/search/necklaces" },
+    {
+      name: "Heart Necklaces & Pendants",
+      href: "/search/heart-necklaces-and-pendants",
+    },
+  ]);
+});
+
+test("unverified parent/style combinations never create links", () => {
+  assert.deepEqual(productBreadcrumbs([{ handle: "cuff-bracelets" }]), []);
+  assert.deepEqual(
+    productBreadcrumbs([{ handle: "under-100" }, { handle: "bracelets" }]).map(
+      (x) => x.href,
+    ),
+    ["/", "/search/bracelets"],
+  );
+  assert.deepEqual(productBreadcrumbs([]), []);
+});
 
 test("product metadata removes the shop suffix before the layout adds it", () => {
   assert.equal(
